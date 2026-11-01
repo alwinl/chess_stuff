@@ -35,13 +35,16 @@ public:
     void set_piece_code_at( uint16_t square, char code ) { piece_positions[square] = code; queue_draw(); }
     void set_floating( std::pair<float,float> pos, char code ) { floating_pos = pos; floating_piece = code; queue_draw(); };
     void move_floating_by( std::pair<float,float> delta ) { if( floating_piece != ' ') { floating_pos.first += delta.first; floating_pos.second += delta.second; queue_draw(); } }
-    void set_colours( std::array<std::string,4> new_colours ) { 
+    void set_colours( std::array<std::string,4> new_colours ) {
         background_colour = Gdk::RGBA(new_colours[0]);
         foreground_colour = Gdk::RGBA(new_colours[1]);
         white_colour = Gdk::RGBA(new_colours[2]);
         black_colour = Gdk::RGBA(new_colours[3]);
         queue_draw();
     }
+
+    void set_piece_positions( std::array<char,64> new_pieces );
+	void set_info( std::array<std::pair<std::string,std::string>,10> info );
 
     void set_turn( bool is_white ) { std_info[0] = is_white ? "white": "black"; queue_draw(); }
     void set_white_move( std::string move ) { std_info[1] = move; queue_draw(); }

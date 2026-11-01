@@ -24,12 +24,7 @@
 #include "board_view.h"
 #include "dialogs.h"
 
-class ChessEngine
-{
-public:
-    bool load_game( std::string filepath ) { return true; }
-    bool save_game( std::string filepath ) { return filepath != ""; }
-};
+class ChessEngine;
 
 class ChessWindow : public Gtk::ApplicationWindow
 {
@@ -72,7 +67,7 @@ private:
     void on_action_arrange_done();
     void on_action_arrange_cancel();
     void on_action_arrange_make_fen();
-    
+
     void on_action_thinking_stop();
 
 };

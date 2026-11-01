@@ -20,6 +20,8 @@
 #include "chess_window.h"
 #include "dialogs.h"
 
+#include "chessengine.h"
+
 ChessWindow::ChessWindow(BaseObjectType* cobject, const Glib::RefPtr<Gtk::Builder>& builder) : Gtk::ApplicationWindow(cobject)
 {
     set_title( "GTKmm Chess");
@@ -149,25 +151,27 @@ void ChessWindow::init_file_dialog( )
         }
     };
 
-    get_application()->add_action("open", [this, dlg, open_fun](){ dlg->set_title( "Open Chess File" ); dlg->open( *this, open_fun ); } );    
-    get_application()->add_action("saveas", [this, dlg, save_fun](){ dlg->set_title( "Save Chess File" ); dlg->save( *this, save_fun ); } );    
+    get_application()->add_action("open", [this, dlg, open_fun](){ dlg->set_title( "Open Chess File" ); dlg->open( *this, open_fun ); } );
+    get_application()->add_action("saveas", [this, dlg, save_fun](){ dlg->set_title( "Save Chess File" ); dlg->save( *this, save_fun ); } );
     get_application()->add_action("save", [this, dlg, save_fun]()
-    { 
+    {
         if( engine->save_game( "" ) )
             status_bar->set_text( "Saved game" );
         else {
             dlg->set_title( "Save Chess File" );
             dlg->save( *this, save_fun );
         }
-    } );    
+    } );
 }
 
 void ChessWindow::init_action_newgame( chess_gui::DialogNewGame* dlg )
 {
     auto new_func = [this, dlg]()
     {
-		// engine->new_game( dlg->get_choice() );
+		engine->new_game( dlg->get_choice() );
 
+		board_view->set_piece_positions( engine->get_piece_positions() );
+		board_view->set_info( engine->get_info() );
 		board_view->queue_draw();
 
 		status_bar->set_text( std::string("New game") + std::to_string(dlg->get_choice()) );
@@ -180,12 +184,14 @@ void ChessWindow::init_action_newgame( chess_gui::DialogNewGame* dlg )
 
 void ChessWindow::init_action_piecevalues( chess_gui::DialogPieceValues* dlg )
 {
+	dlg->set_values( engine->get_piece_values() );
+
     auto func = [this, dlg]()
     {
-		// if( ! engine->set_piece_values( dlg->get_values() ) ) {
-		// 	Gtk::AlertDialog::create( "Error setting piece values." )->show( *this );
-		// 	return;
-		// }
+		if( ! engine->set_piece_values( dlg->get_values() ) ) {
+			Gtk::AlertDialog::create( "Error setting piece values." )->show( *this );
+			return;
+		}
 
 		status_bar->set_text( std::string("Piece values changed") );
     };
@@ -197,7 +203,7 @@ void ChessWindow::init_action_piecevalues( chess_gui::DialogPieceValues* dlg )
 
 void ChessWindow::init_action_colours( chess_gui::DialogColours *dlg )
 {
-    dlg->set_colours(        
+    dlg->set_colours(
     {
         "rgb(78,154,6)",
         "rgb(0,0,0)",
@@ -267,10 +273,10 @@ void ChessWindow::init_action_arrange_turn()
             auto color = Glib::VariantBase::cast_dynamic<Glib::Variant<Glib::ustring>>(value).get();
             action->change_state(Glib::Variant<Glib::ustring>::create(color));
 
-            // if (color == "white")
-            //     engine->arrange_set_turn(eColor::white);
-            // else
-            //     engine->arrange_set_turn(eColor::black);
+            if (color == "white")
+                engine->arrange_set_turn(eColor::white);
+            else
+                engine->arrange_set_turn(eColor::black);
         });
 
     get_application()->add_action(action);

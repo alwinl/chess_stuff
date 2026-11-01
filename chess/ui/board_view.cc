@@ -124,7 +124,7 @@ void BoardView::paint_pieces( const Cairo::RefPtr<Cairo::Context> &cr ) const
 
 		double dest_x   =      (square % 8)  * SQUARE_SIZE + board_outline.get_x();
 		double dest_y   = (7 - (square / 8)) * SQUARE_SIZE + board_outline.get_y();
-		
+
 		double source_x = dest_x - (index % 6) * SQUARE_SIZE;
 		double source_y = dest_y - (index / 6) * SQUARE_SIZE;
 
@@ -205,7 +205,7 @@ void BoardView::paint_floating( const Cairo::RefPtr<Cairo::Context> &cr ) const
 		return;
 
 	auto [dest_x, dest_y] = floating_pos;
-	
+
 	unsigned int index = piece_chars.find( floating_piece );
 
 	double source_x = dest_x - (index % 6) * SQUARE_SIZE;
@@ -233,4 +233,16 @@ void BoardView::paint_highlight( const Cairo::RefPtr<Cairo::Context> &cr ) const
 	cr->set_source_rgb(  foreground_colour.get_red(), foreground_colour.get_green(), foreground_colour.get_blue() );
 	cr->set_line_width( 4.0 );
 	cr->stroke();
+}
+
+
+void BoardView::set_piece_positions( std::array<char,64> new_pieces )
+{
+	piece_positions = new_pieces;
+}
+
+void BoardView::set_info( std::array<std::pair<std::string,std::string>,10> info )
+{
+	for( size_t i = 0; i < 10; ++i )
+		std_info[i] = info[i].second;
 }
