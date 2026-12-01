@@ -23,8 +23,6 @@
 #include <stdexcept>
 #include <algorithm>
 
-using namespace std;
-
 Ply::Builder Ply::create( Piece &piece, uint16_t current_square, uint16_t target_square )
 {
 	return Builder( piece, current_square, target_square );
@@ -50,7 +48,7 @@ Ply::Ply( uint16_t current_square, uint16_t target_square, Piece::eType current_
 	//		uint16_t checkmate : 1;
 
 	if( reserved != 0 )
-		throw( domain_error( "Ply with nonzero reserved member") );
+		throw( std::domain_error( "Ply with nonzero reserved member") );
 }
 
 std::string Ply::print_LAN() const
@@ -58,10 +56,10 @@ std::string Ply::print_LAN() const
 	if( castling )
 		return (( to > from ) ? "O-O" : "O-O-O");
 
-	string result;
+	std::string result;
 
 	if( type != Piece::pawn )
-		result += string("E NBRQK")[type];
+		result += std::string("E NBRQK")[type];
 
 	// this bit is unique for lan
 	result += (char)( 'a' + (from % 8) );
@@ -74,7 +72,7 @@ std::string Ply::print_LAN() const
 	result += (char)( '1' + ( to / 8 ) );
 
 	if( promo_type != Piece::none )
-		result += string("E NBRQK")[promo_type];
+		result += std::string("E NBRQK")[promo_type];
 
 	if( check )
 		result += '+'; // "†";
@@ -85,19 +83,19 @@ std::string Ply::print_LAN() const
 	return result;
 }
 
-std::string Ply::print_SAN( vector<Ply>& legal_plys ) const
+std::string Ply::print_SAN( std::vector<Ply>& legal_plys ) const
 {
 	if( castling )
 		return (( to > from ) ? "O-O" : "O-O-O");
 
-	string result;
+	std::string result;
 
 	auto piece_with_same_target = [&](Ply& ply){ return (type == ply.type) && (to == ply.to) && (promo_type == ply.promo_type); };
 	auto same_file_of_departure = [&](Ply& ply) { return (type == ply.type) && (to == ply.to) && (promo_type == ply.promo_type) && ( (from % 8)  == (ply.from % 8)  ); };
 	auto same_rank_of_departure = [&](Ply& ply) { return (type == ply.type) && (to == ply.to) && (promo_type == ply.promo_type) && ( (from / 8)  == (ply.from / 8)  ); };
 
 	if( type != Piece::pawn )
-		result += string("E NBRQK")[type];
+		result += std::string("E NBRQK")[type];
 
 	// this bit is unique to san
 	if( type != Piece::pawn ) {
@@ -127,7 +125,7 @@ std::string Ply::print_SAN( vector<Ply>& legal_plys ) const
 	result += (char)('1' + (to / 8) );
 
 	if( promo_type != Piece::none )
-		result += "=" + string("E NBRQK")[promo_type];
+		result += "=" + std::string("E NBRQK")[promo_type];
 
 	if( check )
 		result += '+'; // "†";

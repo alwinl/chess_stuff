@@ -23,8 +23,6 @@
 #include <string>
 #include <array>
 
-using namespace std;
-
 extern int* square_tables[];
 
 std::array<unsigned int,7> material_value = { 0, 100, 320, 330, 500, 900, 20000 };		//  Tomasz Michniewski
@@ -45,14 +43,13 @@ Piece::Piece( eType type, eColor color )
 {
 	this->piece = 0;
 
-	this->hasmoved = false;
 	set_color(color);
 	this->type = type;
 }
 
 Piece::Piece( char code )
 {
-	static map<char, Piece::eType> code_to_type{
+	static std::map<char, Piece::eType> code_to_type{
 		// clang-format off
 		{ 'p', Piece::pawn   }, { 'P', Piece::pawn   },
 		{ 'n', Piece::knight }, { 'N', Piece::knight },
@@ -65,8 +62,7 @@ Piece::Piece( char code )
 
 	piece = 0;
 
-	hasmoved = false;
-	set_color( ( string( "KQRBNP" ).find( code ) != string::npos ) ? eColor::white : eColor::black );
+	set_color( ( std::string( "KQRBNP" ).find( code ) != std::string::npos ) ? eColor::white : eColor::black );
 	type = code_to_type.at( code );
 }
 

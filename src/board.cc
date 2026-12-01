@@ -27,19 +27,17 @@
 #include <limits>
 #include <sstream>
 
-using namespace std;
-
 Board::Board( std::string FEN )
 {
 	if( FEN.empty() )
 		FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
-    vector<string> fields;
-    string buffer;
+    std::vector<std::string> fields;
+    std::string buffer;
 
     // Forsyth Edward notation contains 6 fields separated by a space. First crack the string into separate fields
-    stringstream layout_stream( FEN );
-	while( getline( layout_stream, buffer, ' ' ) )
+    std::stringstream layout_stream( FEN );
+	while( std::getline( layout_stream, buffer, ' ' ) )
 		fields.push_back( buffer );
 
 	process_placement( fields[0] );
@@ -79,7 +77,7 @@ void Board::process_placement( std::string PiecePlacement )
 
 std::string Board::piece_placement() const
 {
-	string placement;
+	std::string placement;
 
     for( int rank=7; rank >= 0; --rank ) {
 
@@ -87,9 +85,9 @@ std::string Board::piece_placement() const
 
         for( int file=0; file < 8; ++file ) {
 
-			if( ! position[rank * 8 + file].is_of_type( Piece::none ) ) {
+			if( position[rank * 8 + file].get_type() != Piece::none ) {
                 if( blanks ) {
-					placement += to_string( blanks );
+					placement += std::to_string( blanks );
                     blanks = 0;
                 }
                 placement += position[rank * 8 + file].get_code();
@@ -98,7 +96,7 @@ std::string Board::piece_placement() const
         }
 
         if( blanks )
-			placement += to_string( blanks );
+			placement += std::to_string( blanks );
 
         if( rank )
             placement += "/";
@@ -119,8 +117,8 @@ std::string Board::active_color() const
 
 void Board::process_castling( std::string castle_rights )
 {
-	can_castle_kingside = map<eColor,bool> { { eColor::white, false}, {eColor::black, false} };
-	can_castle_queenside = map<eColor,bool> { { eColor::white, false}, {eColor::black, false} };
+	can_castle_kingside = std::map<eColor,bool> { { eColor::white, false}, {eColor::black, false} };
+	can_castle_queenside = std::map<eColor,bool> { { eColor::white, false}, {eColor::black, false} };
 
     if( castle_rights == "-" )
 		return;
@@ -138,7 +136,7 @@ void Board::process_castling( std::string castle_rights )
 
 std::string Board::castle_rights() const
 {
-	string result;
+	std::string result;
 
 	if( can_castle_kingside.at(eColor::white) ) result += 'K';
 	if( can_castle_queenside.at(eColor::white) ) result += 'Q';
@@ -179,7 +177,7 @@ void Board::process_halfmoves( std::string halvemoves )
 
 std::string Board::halvemoves() const
 {
-	return to_string( halfmove_clock );
+	return std::to_string( halfmove_clock );
 }
 
 void Board::process_fullmoves( std::string fullmoves )
@@ -189,7 +187,7 @@ void Board::process_fullmoves( std::string fullmoves )
 
 std::string Board::fullmoves() const
 {
-	return to_string( fullmove_number );
+	return std::to_string( fullmove_number );
 }
 
 
@@ -253,18 +251,18 @@ bool Board::is_valid() const
 		int KingCount;
 		int TotalCount;
 	};
-	map<eColor,Counts> counts = { {eColor::white, { 0, 0} }, {eColor::black, {0,0} } };
+	std::map<eColor,Counts> counts = { {eColor::white, { 0, 0} }, {eColor::black, {0,0} } };
 
     for( auto it = position.begin(); it != position.end(); it++ ) {
 
-		if( (*it).is_of_type( Piece::none) )
+		if( (*it).get_type() == Piece::none )
 			continue;
 
 		Counts& cc = counts.at( (*it).get_color() );
 
 		++cc.TotalCount;
 
-		if( (*it).is_of_type( Piece::king ) )
+		if( (*it).get_type() == Piece::king )
 			++cc.KingCount;
     }
 
@@ -392,7 +390,7 @@ void Board::update_board( Ply a_ply )
 
 std::vector<Ply> Board::generate_plys() const
 {
-	vector<Ply> plys;
+	std::vector<Ply> plys;
 
 	static int mailbox[120] = {
 		 -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
@@ -424,10 +422,10 @@ std::vector<Ply> Board::generate_plys() const
 
 		Piece piece = position[square];
 
-		if( ! piece.is_color( current_player ) || piece.is_of_type( Piece::none ) )
+		if( (piece.get_color() != current_player) || (piece.get_type() == Piece::none) )
 			continue;
 
-		if( ! piece.is_of_type( Piece::pawn ) ) {
+		if( piece.get_type() != Piece::pawn ) {
 
 			for( unsigned int ray = 0; ray < piece.ray_directions(); ++ray ) {
 
@@ -439,10 +437,10 @@ std::vector<Ply> Board::generate_plys() const
 					if( target_square == (uint16_t)-1 )	/* outside of board */
 						break;
 
-					if( position[target_square].is_of_type( Piece::none ) )	/* quiet move */
+					if( position[target_square].get_type() == Piece::none )	/* quiet move */
 						plys.push_back( Ply::create( piece, square, target_square ).build() );
 					else {
-						if( ! position[target_square].is_color( current_player ) )
+						if( position[target_square].get_color() != current_player )
 							plys.push_back( Ply::create( piece, square, target_square )
 												.setCaptureType( position[target_square].get_type() )
 												.build() );
@@ -453,18 +451,18 @@ std::vector<Ply> Board::generate_plys() const
 			}
 		}
 
-		if( piece.is_of_type( Piece::pawn ) ) {
+		if( piece.get_type() == Piece::pawn ) {
 
 			uint16_t target_square = square;
 
 			for( int counter = 0; counter < 2; ++counter ) {
 
-				target_square = mailbox[ mailbox64[target_square] + (piece.is_color( eColor::white ) ? 10 : -10) ];	/* next square in this direction */
+				target_square = mailbox[ mailbox64[target_square] + ((piece.get_color() == eColor::white) ? 10 : -10) ];	/* next square in this direction */
 
-				if( ! position[target_square].is_of_type( Piece::none ) )	/* cannot_move */
+				if( position[target_square].get_type() !=  Piece::none )	/* cannot_move */
 					break;
 
-				if( target_square / 8 == (piece.is_color( eColor::white ) ? 7: 0) ) {		// promotion ranks
+				if( target_square / 8 == ((piece.get_color() == eColor::white) ? 7: 0) ) {		// promotion ranks
 					for( Piece::eType type = Piece::knight; type < Piece::Piece::king; type = Piece::eType(type + 1) )
 						plys.push_back( Ply::create( piece, square, target_square ).setPromoType( type ).build() );	// generate a promotion plys
 					break;
@@ -472,7 +470,7 @@ std::vector<Ply> Board::generate_plys() const
 
 				plys.push_back( Ply::create( piece, square, target_square ).build() );
 
-				if( square / 8 != (piece.is_color( eColor::white ) ? 1 : 6) )		// start ranks
+				if( square / 8 != ((piece.get_color() == eColor::white) ? 1 : 6) )		// start ranks
 					break;
 			}
 
@@ -481,7 +479,7 @@ std::vector<Ply> Board::generate_plys() const
 
 				unsigned int offset = ((counter == 0) ? 9 : 11);
 
-				if( piece.is_color( eColor::black ) )
+				if( piece.get_color() == eColor::black )
 					offset *= -1;
 
 				target_square = mailbox[ mailbox64[square] + offset ];
@@ -489,9 +487,9 @@ std::vector<Ply> Board::generate_plys() const
 				if( target_square == (uint16_t)-1 )				/* off the board... */
 					continue;
 
-				if( !position[target_square].is_of_type( Piece::none ) && ! position[target_square].is_color( current_player ) ) {	/* something is there, and its their piece */
+				if( (position[target_square].get_type() != Piece::none) && (position[target_square].get_color() != current_player) ) {	/* something is there, and its their piece */
 
-					if( target_square / 8 == (piece.is_color( eColor::white ) ? 7: 0) ) {		// promotion ranks
+					if( target_square / 8 == ((piece.get_color() == eColor::white) ? 7: 0) ) {		// promotion ranks
 						for( Piece::eType type = Piece::knight; type < Piece::king; type = Piece::eType(type + 1) )
 							plys.push_back( Ply::create( piece, square, target_square )
 												.setCaptureType( position[target_square].get_type() )
@@ -509,18 +507,18 @@ std::vector<Ply> Board::generate_plys() const
 
 		}
 
-		if( piece.is_of_type( Piece::king ) ) {
+		if( piece.get_type() == Piece::king  ) {
 
 			if( can_castle_kingside.at( current_player )
-				&& position[square + 1].is_of_type(Piece::none)
-				&& position[square + 2].is_of_type(Piece::none)
+				&& ( position[square + 1].get_type() == Piece::none )
+				&& ( position[square + 2].get_type() == Piece::none )
 			)
 				plys.push_back( Ply::create( piece, square, uint16_t( square + 2 ) ).build() );
 
 			if( can_castle_queenside.at( current_player )
-				&& position[square - 1].is_of_type(Piece::none)
-				&& position[square - 2].is_of_type(Piece::none)
-				&& position[square - 3].is_of_type(Piece::none)
+				&& ( position[square - 1].get_type() == Piece::none )
+				&& ( position[square - 2].get_type() == Piece::none )
+				&& ( position[square - 3].get_type() == Piece::none )
 			)
 				plys.push_back( Ply::create( piece, square, uint16_t( square - 2 ) ).build() );
 		}
@@ -531,12 +529,12 @@ std::vector<Ply> Board::generate_plys() const
 
 std::vector<Ply> Board::generate_legal_plys() const
 {
-	vector<Ply> moves = generate_plys();	// grabs all pseudo legal moves
+	std::vector<Ply> moves = generate_plys();	// grabs all pseudo legal moves
 
 	// Filter out illegal moves
 	auto illegal_move = [this](Ply& a_ply)
 	{
-		vector<Ply> opponent_moves = make( a_ply ).generate_plys();
+		std::vector<Ply> opponent_moves = make( a_ply ).generate_plys();
 		return ( find_if( opponent_moves.begin(), opponent_moves.end(), [](Ply& opp_move) { return opp_move.is_kingcapture(); }) != opponent_moves.end() );
 	};
 	moves.erase( remove_if(moves.begin(), moves.end(), illegal_move ), moves.end() );
@@ -546,7 +544,7 @@ std::vector<Ply> Board::generate_legal_plys() const
 	{
 		Board test = make( a_ply );
 		test.current_player = current_player;
-		vector<Ply> plys = test.generate_plys();
+		std::vector<Ply> plys = test.generate_plys();
 		if( find_if( plys.begin(), plys.end(), [](Ply& ply) { return ply.is_kingcapture(); }) != plys.end() )
 			a_ply.set_check();
 	};
@@ -557,10 +555,10 @@ std::vector<Ply> Board::generate_legal_plys() const
 
 int Board::evaluate() const
 {
-	map<eColor,int> score = { {eColor::white, 0}, {eColor::black, 0} };
+	std::map<eColor,int> score = { {eColor::white, 0}, {eColor::black, 0} };
 
 	for( uint16_t square = 0; square < 64; ++square)
-		if( ! position[square].is_of_type( Piece::none ) )
+		if( position[square].get_type() != Piece::none )
 			score.at( position[square].get_color() ) += position[square].get_score( square );
 
 	return score.at(eColor::white) - score.at(eColor::black);

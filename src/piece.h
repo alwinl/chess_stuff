@@ -30,39 +30,32 @@ class Piece
 public:
 	enum eType { none, pawn, knight, bishop, rook, queen, king };
 
-	static void set_value( eType type, unsigned int new_value );
-	static unsigned int get_value( eType type );
-
 	Piece( eType type = eType::none, eColor color = eColor::white );
 	Piece( char code );
-
-	bool is_color( eColor test_color ) const { if(test_color == eColor::white) return (color == 0); else return (color == 1); }
-	bool is_sliding() const { return (type == eType::bishop) || (type == eType::rook) || (type == eType::queen); }
-	bool is_of_type( eType test_type ) const { return type == test_type; }
-	bool has_moved() const { return hasmoved; }
+	Piece make_promo_piece( Piece::eType new_type ) const;
 
 	eColor get_color() const { return (color == 0) ? eColor::white : eColor::black; }
 	eType get_type() const { return eType( type ); }
-	char get_code() const;
 
+	bool is_sliding() const { return (type == eType::bishop) || (type == eType::rook) || (type == eType::queen); }
+	char get_code() const;
 	unsigned int get_score( uint16_t square ) const;
-	Piece make_promo_piece( Piece::eType new_type ) const;
-	void moved() { hasmoved = true; }
+	unsigned int ray_directions() const;
+	unsigned int get_ray_offset( unsigned int ray ) const;
 
 	bool operator<( const Piece rhs ) const { return piece < rhs.piece; }
 	bool operator!=( const Piece rhs ) const { return piece != rhs.piece; }
 
-	unsigned int ray_directions() const;
-	unsigned int get_ray_offset( unsigned int ray ) const;
+	static void set_value( eType type, unsigned int new_value );
+	static unsigned int get_value( eType type );
 
 protected:
 	union {
 		uint8_t piece;
 		struct {
-			uint8_t hasmoved : 1;
 			uint8_t color : 1;
 			uint8_t type : 3;
-			uint8_t reserved : 3;
+			uint8_t reserved : 4;
 		};
 	};
 

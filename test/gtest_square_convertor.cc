@@ -32,11 +32,11 @@ TEST( SquareConvertor, convert_from_SAN )
             input += file;
             input += rank;
 
-            std::string result = SANtoUInt( input );
+            std::string actual = SANtoUInt( input );
 
             unsigned int expected = file - 'a' + (rank - '1') * 8;
 
-            EXPECT_EQ( result, std::to_string( expected ));
+            EXPECT_EQ( actual, std::to_string( expected ));
 
         }
     }

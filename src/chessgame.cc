@@ -23,41 +23,39 @@
 #include <stdexcept>
 #include <regex>
 
-using namespace std;
-
 ChessGame::ChessGame()
 {
-	tag_pairs = vector<pair<string,string>>{
-		pair<string,string>( "Event", "Unknown" ),
-		pair<string,string>( "Site", "Unknown" ),
-		pair<string,string>( "Date", "Unknown" ),
-		pair<string,string>( "Round", "Unknown" ),
-		pair<string,string>( "White", "Unknown" ),
-		pair<string,string>( "Black", "Unknown" ),
-		pair<string,string>( "Result", "*" ),
+	tag_pairs = std::vector<std::pair<std::string,std::string>>{
+		std::pair<std::string,std::string>( "Event", "Unknown" ),
+		std::pair<std::string,std::string>( "Site", "Unknown" ),
+		std::pair<std::string,std::string>( "Date", "Unknown" ),
+		std::pair<std::string,std::string>( "Round", "Unknown" ),
+		std::pair<std::string,std::string>( "White", "Unknown" ),
+		std::pair<std::string,std::string>( "Black", "Unknown" ),
+		std::pair<std::string,std::string>( "Result", "*" ),
 	};
 }
 
 void ChessGame::load(std::string pgn_string)
 {
-	regex re_tvpair( "\\[(.*) \"(.*)\"\\]\\n" );
-	smatch tvpair_match;
+	std::regex re_tvpair( "\\[(.*) \"(.*)\"\\]\\n" );
+	std::smatch tvpair_match;
 
 	tag_pairs.clear();
 	plys.clear();
     initial = Board();
 
-	while( regex_search( pgn_string, tvpair_match, re_tvpair ) ) {
+	while( std::regex_search( pgn_string, tvpair_match, re_tvpair ) ) {
 		add_tag_pair( tvpair_match[1], tvpair_match[2] );
 		pgn_string = tvpair_match.suffix();
 	}
 
-	regex re_movetext( "(\\d*)\\.\\s(\\S*)\\s(\\S*)?" );
-	smatch movetext_match;
+	std::regex re_movetext( "(\\d*)\\.\\s(\\S*)\\s(\\S*)?" );
+	std::smatch movetext_match;
 
 	Board current;
 
-	while( regex_search( pgn_string, movetext_match, re_movetext ) ) {
+	while( std::regex_search( pgn_string, movetext_match, re_movetext ) ) {
 
 		if( movetext_match[2] != "..." ) {
 			add_ply( eColor::white, movetext_match[2], current );
@@ -109,7 +107,7 @@ void ChessGame::add_ply( eColor color, std::string SAN, Board& current )
 	if( SAN == "1-0" || SAN == "0-1" || SAN == "1/2-1/2" )
 		return;
 
-	vector<Ply> legal_plys = current.generate_legal_plys();
+	std::vector<Ply> legal_plys = current.generate_legal_plys();
 
 	if( (SAN == "O-O") || (SAN == "O-O-O") ) {
 
@@ -121,10 +119,10 @@ void ChessGame::add_ply( eColor color, std::string SAN, Board& current )
 			target_square ^= REVERSE_RANK_MASK;
 		}
 
-		auto ply_it( find_if( legal_plys.begin(), legal_plys.end(), [start_square, target_square]( Ply the_ply) { return the_ply.check_square_match(start_square, target_square); } ) );
+		auto ply_it( std::find_if( legal_plys.begin(), legal_plys.end(), [start_square, target_square]( Ply the_ply) { return the_ply.check_square_match(start_square, target_square); } ) );
 
 		if( ply_it == legal_plys.end() )
-			throw( domain_error( "Cannot find matching ply") );
+			throw( std::domain_error( "Cannot find matching ply") );
 
 		plys.push_back( *ply_it );
 
@@ -140,7 +138,7 @@ void ChessGame::add_ply( eColor color, std::string SAN, Board& current )
 
 	for( pos = length-1; pos != 0; --pos ) {
 
-		if( string("QRBN").find( SAN[pos] ) != string::npos )
+		if( std::string("QRBN").find( SAN[pos] ) != std::string::npos )
 			promo_type = Piece( SAN[pos] ).get_type();
 
 		if( SAN[pos] >= '1' && SAN[pos] <= '8' ) {
@@ -155,12 +153,12 @@ void ChessGame::add_ply( eColor color, std::string SAN, Board& current )
 		return the_ply.check_san_match( target_square, current_type, promo_type );
 	};
 
-	vector<Ply> filtered_plys;
+	std::vector<Ply> filtered_plys;
 
-	copy_if( legal_plys.begin(), legal_plys.end(), back_inserter( filtered_plys), ply_test );
+	std::copy_if( legal_plys.begin(), legal_plys.end(), std::back_inserter( filtered_plys), ply_test );
 
 	if( filtered_plys.empty() )
-		throw( domain_error( "Cannot find legal ply") );
+		throw( std::domain_error( "Cannot find legal ply") );
 
 	if( filtered_plys.size() == 1 ) {
 		plys.push_back( filtered_plys[0] );
@@ -189,30 +187,30 @@ void ChessGame::add_ply( eColor color, std::string SAN, Board& current )
 	);
 
 	if( ply_it == filtered_plys.end() )
-		throw( domain_error( "Cannot find matching ply") );
+		throw( std::domain_error( "Cannot find matching ply") );
 
 	plys.push_back( *ply_it );
 }
 
 std::string ChessGame::save()
 {
-	auto tag_pair_accumulator = []( string collector, pair<string,string>& tag_pair )
+	auto tag_pair_accumulator = []( std::string collector, std::pair<std::string,std::string>& tag_pair )
 	{
 		return move(collector) + "[" + tag_pair.first + " \"" + tag_pair.second + "\"]\n";
 	};
 
-	string result = accumulate( tag_pairs.begin(), tag_pairs.end(), string(""), tag_pair_accumulator );
+	std::string result = accumulate( tag_pairs.begin(), tag_pairs.end(), std::string(""), tag_pair_accumulator );
 
 	result += "\n";
 
 	Board current( initial );
-	string collected;
+	std::string collected;
 
 	for( unsigned int i = 0; i < plys.size(); ++i ) {
 
 		if( !(i%2) ) {				// even is white move
 
-			string moveno_rep( to_string( i/2 + 1 ) + ". " );
+			std::string moveno_rep( std::to_string( i/2 + 1 ) + ". " );
 
 			if( collected.length() + moveno_rep.length() > 80 ) {
 				collected.pop_back();		// remove last space
@@ -224,8 +222,8 @@ std::string ChessGame::save()
 		}
 
 		// Calculate the SAN of this ply
-		vector<Ply> legal_plys = current.generate_legal_plys();
-		string ply_rep( plys[i].print_SAN( legal_plys ) + " " );
+		std::vector<Ply> legal_plys = current.generate_legal_plys();
+		std::string ply_rep( plys[i].print_SAN( legal_plys ) + " " );
 
 		// Add the SAN to the move section
 		if( collected.length() + ply_rep.length() > 80 ) {
@@ -241,10 +239,10 @@ std::string ChessGame::save()
 
 	result += collected;
 
-	auto result_it = find_if( tag_pairs.begin(), tag_pairs.end(), [](pair<string,string>& tp) { return tp.first == "Result"; } );
+	auto result_it = find_if( tag_pairs.begin(), tag_pairs.end(), [](std::pair<std::string,std::string>& tp) { return tp.first == "Result"; } );
 
 	if( result_it == tag_pairs.end() )
-		throw( domain_error( "Cannot find game result") );
+		throw( std::domain_error( "Cannot find game result") );
 
 	result += (*result_it).second + "\n";
 

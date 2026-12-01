@@ -29,8 +29,6 @@
 #include <iostream>
 #include <fstream>
 
-using namespace std;
-
 void ChessEngine::new_game( int game_type )
 {
 	switch( game_type ) {
@@ -54,7 +52,7 @@ bool ChessEngine::load_game( std::string filename )
 	if( !is.good() )
 		return false;
 
-	game.load( string( istreambuf_iterator<char>(is), istreambuf_iterator<char>() ) );
+	game.load( std::string( std::istreambuf_iterator<char>(is), std::istreambuf_iterator<char>() ) );
 
 	is.close();
 	return true;
@@ -65,7 +63,7 @@ bool ChessEngine::save_game( std::string filename )
 	if( filename.empty() && game_filename.empty() )
 		return false;
 
-	string tmp_name( filename.empty() ? game_filename : filename );
+	std::string tmp_name( filename.empty() ? game_filename : filename );
 
 	std::ofstream os( tmp_name.c_str() );
 	if( !os.good() )
@@ -106,7 +104,7 @@ bool ChessEngine::arranging_end( bool canceled )
 
 bool ChessEngine::human_move( uint16_t start_square, uint16_t end_square, char promo_piece )
 {
-	vector<Ply> plys = current_state.generate_legal_plys();	// grabs all legal moves
+	std::vector<Ply> plys = current_state.generate_legal_plys();	// grabs all legal moves
 
 	if( plys.empty() ) {// checkmate
 		game_over();
@@ -277,17 +275,17 @@ std::array<char, 64> ChessEngine::get_piece_positions( )
 
 std::array<std::pair<std::string,std::string>,10> ChessEngine::get_info()
 {
-	string level_string;
+	std::string level_string;
 
 	if( is_multi_player() )
 		level_string = "Two Player";
 	else
 		switch( level ) {
 		case eLevels::EASY      : level_string = "Easy"; break;
-		case eLevels::TIMED     : level_string = "Timed, " + to_string( level_timed ) + " sec/move"; break;
-		case eLevels::TOTALTIME : level_string = "Total Time, " + to_string( level_total_time ) + " min/game"; break;
+		case eLevels::TIMED     : level_string = "Timed, " + std::to_string( level_timed ) + " sec/move"; break;
+		case eLevels::TOTALTIME : level_string = "Total Time, " + std::to_string( level_total_time ) + " min/game"; break;
 		case eLevels::INFINITE  : level_string = "Infinite"; break;
-		case eLevels::PLYSEARCH : level_string = "Ply-Depth = " + to_string( ply_depth ); break;
+		case eLevels::PLYSEARCH : level_string = "Ply-Depth = " + std::to_string( ply_depth ); break;
 		case eLevels::MATESEARCH: level_string = "Mate Search"; break;
 		case eLevels::MATCHING  : level_string = "Match users time"; break;
 		default: level_string = "";
@@ -340,7 +338,7 @@ bool ChessEngine::set_piece_values( std::map<char, int> new_values )
 
 int ChessEngine::evaluate_ply( const Ply& ply, int depth, eColor color ) const
 {
-	return alpha_beta( current_state.make( ply ), numeric_limits<int>::min(), numeric_limits<int>::max(), depth, color );
+	return alpha_beta( current_state.make( ply ), std::numeric_limits<int>::min(), std::numeric_limits<int>::max(), depth, color );
 }
 
 /*
@@ -352,27 +350,27 @@ int ChessEngine::alpha_beta( Board state, int alpha, int beta, int depth_left, e
 	if( ! depth_left )
 		return state.evaluate();
 
-	vector<Ply> plys = state.generate_legal_plys();	// grabs all legal moves
+	std::vector<Ply> plys = state.generate_legal_plys();	// grabs all legal moves
 
 	int best_score;
 
 	if( color == eColor::white ) {		// maximiser
-		best_score = numeric_limits<int>::min();
+		best_score = std::numeric_limits<int>::min();
 		for( Ply& ply : plys ) {
 			Board new_state = state.make(ply);
-			best_score = max( best_score, alpha_beta( new_state, alpha, beta, depth_left - 1, eColor::black ) );
-			alpha = max( alpha, best_score );
+			best_score = std::max( best_score, alpha_beta( new_state, alpha, beta, depth_left - 1, eColor::black ) );
+			alpha = std::max( alpha, best_score );
 
 			if( beta <= alpha )
 				break;
 		}
 
 	} else {					// minimiser
-		best_score = numeric_limits<int>::max();
+		best_score = std::numeric_limits<int>::max();
 		for( Ply& ply : plys ) {
 			Board new_state = state.make(ply);
-			best_score = min( best_score, alpha_beta( new_state, alpha, beta, depth_left - 1, eColor::white ) );
-			beta = min( beta, best_score );
+			best_score = std::min( best_score, alpha_beta( new_state, alpha, beta, depth_left - 1, eColor::white ) );
+			beta = std::min( beta, best_score );
 
 			if( beta <= alpha )
 				break;
@@ -381,4 +379,3 @@ int ChessEngine::alpha_beta( Board state, int alpha, int beta, int depth_left, e
 
 	return best_score;
 }
-

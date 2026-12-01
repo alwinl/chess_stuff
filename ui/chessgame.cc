@@ -88,7 +88,7 @@ void ChessGame::print_board()
 
 			Piece piece = board.get_piece( index );
 
-			disp.print_square( rank, file, piece.get_type(), piece.is_color( eColor::white ) );
+			disp.print_square( rank, file, piece.get_type(), piece.get_color() ==  eColor::white  );
 		}
 
 		disp.print_rank_footer( rank );

@@ -25,14 +25,14 @@
 
 
 
-TEST( Clic, create_object)
+TEST( UnitChessGame, create_object)
 {
     ChessGame game = ChessGame();
 
     ASSERT_TRUE(true);
 }
 
-TEST( Clic, save_load)
+TEST( UnitChessGame, save_load)
 {
 	ChessGame game;
 

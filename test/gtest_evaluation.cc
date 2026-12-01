@@ -29,8 +29,6 @@
 #include "piece.h"
 #include "ply.h"
 
-using namespace std;
-
 uint16_t parse_square( std::string SAN )
 {
     return ( SAN[1] - '1' ) * 8 + ( SAN[0] - 'a' );
@@ -43,7 +41,7 @@ TEST( Clic, test_square_parsing )
 
 	for( unsigned char rank = '1'; rank <= '8'; ++rank ) {
 		for( unsigned char file = 'a'; file <= 'h'; ++file ) {
-			string SAN;
+			std::string SAN;
 			SAN.push_back( file );
 			SAN.push_back( rank );
 
@@ -60,12 +58,12 @@ TEST( Clic, piece_scores_depend_on_color )
 {
 	for( unsigned int i = 0; i < 6; ++i ) {
 
-		Piece white_piece( string( "PNBRQK" )[i] );
-		Piece black_piece( string( "pnbrqk" )[i] );
+		Piece white_piece( std::string( "PNBRQK" )[i] );
+		Piece black_piece( std::string( "pnbrqk" )[i] );
 
 		for( unsigned char rank = '1'; rank <= '8'; ++rank ) {
 			for( unsigned char file = 'a'; file <= 'h'; ++file ) {
-				string SAN;
+				std::string SAN;
 				SAN.push_back( file );
 				SAN.push_back( rank );
 
@@ -94,7 +92,7 @@ TEST( Clic, square_table_values )
 {
 	enum { piece_code, square, value };
 
-	vector<tuple<char, string, unsigned int>> test_set = {
+	std::vector<std::tuple<char, std::string, unsigned int>> test_set = {
 		// clang-format off
 		{ 'P', "e2", 80 },
 		{ 'p', "e2", 150 },
@@ -108,27 +106,28 @@ TEST( Clic, square_table_values )
 		// clang-format on
 	};
 
-	vector<int> expected;
-	vector<int> actual;
+	// vector<int> expected;
+	// vector<int> actual;
 
 	for( auto entry : test_set ) {
-		expected.push_back( get<value>( entry ) );
-		actual.push_back( Piece( get<piece_code>( entry ) ).get_score( parse_square( get<square>( entry ) ) ) );
+		EXPECT_EQ( get<value>( entry ), Piece( get<piece_code>( entry ) ).get_score( parse_square( get<square>( entry ) ) ) );
+		// expected.push_back( get<value>( entry ) );
+		// actual.push_back( Piece( get<piece_code>( entry ) ).get_score( parse_square( get<square>( entry ) ) ) );
 	}
 
-	stringstream expected_string;
-	stringstream actual_string;
+	// stringstream expected_string;
+	// stringstream actual_string;
 
-	expected_string << expected;
-	actual_string << actual;
+	// expected_string << expected;
+	// actual_string << actual;
 
-	ASSERT_EQ( expected_string.str(), actual_string.str() );
+	// ASSERT_EQ( expected_string.str(), actual_string.str() );
 }
 
 // there are only 3 asymmetric lines: queen table ranks 2, 3 and 4 (black 7, 6 and 5)
 TEST( Clic, test_queen_asymmetry )
 {
-	vector<string> ranks = {
+	std::vector<std::string> ranks = {
 		// clang-format off
 		"[890,900,905,900,900,900,900,890]",
 		"[890,905,905,905,905,905,900,890]",
@@ -138,11 +137,11 @@ TEST( Clic, test_queen_asymmetry )
 
 	for( unsigned int index = 0; index < 3; ++index ) {
 
-		vector<int> white_result;
-		vector<int> black_result;
+		std::vector<int> white_result;
+		std::vector<int> black_result;
 
 		for( unsigned char file = 'a'; file <= 'h'; ++file ) {
-			string SAN;
+			std::string SAN;
 			SAN.push_back( file );
 			SAN.push_back( '2' + index );
 
@@ -154,7 +153,7 @@ TEST( Clic, test_queen_asymmetry )
 			black_result.push_back( Piece( 'q' ).get_score( parse_square( SAN ) ) );
 		}
 
-		stringstream ss;
+		std::stringstream ss;
 		ss << white_result;
 
 		ASSERT_EQ( ranks[index], ss.str() ) << "White";
@@ -177,7 +176,7 @@ TEST( Clic, check_all_first_moves )
 {
 	Board board;
 
-	vector<Ply> plys = board.generate_legal_plys();
+	std::vector<Ply> plys = board.generate_legal_plys();
 
 	sort( plys.begin(), plys.end(), [&board]( const Ply &lhs, const Ply &rhs ) {
 		return board.evaluate_ply( lhs, 0 ) > board.evaluate_ply( rhs, 0 );
@@ -195,9 +194,9 @@ TEST( Clic, test_alpha_beta )
 {
 	Board board;
 
-	vector<Ply> plys = board.generate_legal_plys();
+	std::vector<Ply> plys = board.generate_legal_plys();
 
-	sort( plys.begin(), plys.end(), [&board]( const Ply &lhs, const Ply &rhs ) {
+	std::sort( plys.begin(), plys.end(), [&board]( const Ply &lhs, const Ply &rhs ) {
 		return board.evaluate_ply( lhs, 3 ) > board.evaluate_ply( rhs, 3 );
 	} );
 
@@ -216,9 +215,9 @@ TEST( Clic, queen_should_not_capture_rook )
 {
 	Board board( "4k3/8/6p1/5r2/8/3Q4/8/4K3 w KQkq - 0 1" );
 
-	vector<Ply> plys = board.generate_legal_plys();
+	std::vector<Ply> plys = board.generate_legal_plys();
 
-	sort( plys.begin(), plys.end(), [&board]( const Ply &lhs, const Ply &rhs ) {
+	std::sort( plys.begin(), plys.end(), [&board]( const Ply &lhs, const Ply &rhs ) {
 		return board.evaluate_ply( lhs, 3 ) > board.evaluate_ply( rhs, 3 );
 	} );
 
