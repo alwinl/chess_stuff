@@ -1,0 +1,722 @@
+using Gtk 4.0;
+
+ApplicationWindow main_view {
+  child: Box {
+    orientation: vertical;
+
+    PopoverMenuBar mnuArrange {
+      menu-model: modelArrange;
+      visible: false;
+    }
+
+    PopoverMenuBar mnuGame {
+      menu-model: modelGame;
+    }
+
+    PopoverMenuBar mnuStop {
+      menu-model: modelStop;
+      visible: false;
+    }
+
+    DrawingArea canvas {
+      hexpand: true;
+      vexpand: true;
+    }
+
+    Label widStatusBar {
+      xalign: 0;
+    }
+  };
+
+  default-height: 480;
+  default-width: 640;
+  icon-name: "user-offline";
+}
+
+AboutDialog dlgAbout {
+  authors: [
+    "Alwin Leerling",
+  ];
+
+  comments: _("A GtkMM translation of Borland Chess");
+  copyright: _("Copyright © 2017 Alwin Leerling");
+  hide-on-close: true;
+  license-type: gpl_3_0;
+  logo-icon-name: _("chess.png");
+  program-name: _("Chess");
+  transient-for: main_view;
+  version: "0.0.1";
+}
+
+Window dlgColours {
+  child: Box {
+    orientation: vertical;
+    margin-start: 5;
+    margin-end: 5;
+    margin-top: 5;
+    margin-bottom: 5;
+
+    Frame {
+      child: Grid {
+        margin-start: 5;
+        margin-end: 5;
+        margin-top: 5;
+        margin-bottom: 5;
+
+        Label {
+          label: _("Background");
+          xalign: 0.0;
+
+          layout {
+            column: "0";
+            row: "0";
+          }
+        }
+
+        Label {
+          label: _("White");
+          xalign: 0.0;
+
+          layout {
+            column: "0";
+            row: "2";
+          }
+        }
+
+        Label {
+          label: _("Black");
+          xalign: 0.0;
+
+          layout {
+            column: "0";
+            row: "3";
+          }
+        }
+
+        ColorDialogButton btnBackgroundColour {
+          focusable: true;
+          receives-default: true;
+
+          layout {
+            column: "1";
+            row: "0";
+          }
+        }
+
+        ColorDialogButton btnWhiteColour {
+          focusable: true;
+          receives-default: true;
+
+          layout {
+            column: "1";
+            row: "2";
+          }
+        }
+
+        ColorDialogButton btnBlackColour {
+          focusable: true;
+          receives-default: true;
+
+          layout {
+            column: "1";
+            row: "3";
+          }
+        }
+
+        Label {
+          label: _("Text");
+          xalign: 0.0;
+
+          layout {
+            column: "0";
+            row: "1";
+          }
+        }
+
+        ColorDialogButton btnForegroundColour {
+          focusable: true;
+          receives-default: true;
+
+          layout {
+            column: "1";
+            row: "1";
+          }
+        }
+      };
+
+    //   css-classes: [
+    //     "inset_frame",
+    //   ];
+
+      styles [
+        "inset_frame",
+      ]
+    }
+
+    Frame {
+      child: Box {
+        Button btnColoursCancel {
+          label: _("Cancel");
+        }
+
+        Button btnColoursOK {
+          label: _("Ok");
+        }
+      };
+    }
+  };
+
+  modal: true;
+  title: _("Colour Preferences");
+  transient-for: main_view;
+}
+
+Window dlgPieceValues {
+  child: Box {
+    orientation: vertical;
+    margin-start: 5;
+    margin-end: 5;
+    margin-top: 5;
+    margin-bottom: 5;
+
+    Frame {
+      child: Grid {
+        vexpand: true;
+        margin-start: 5;
+        margin-end: 5;
+        margin-top: 5;
+        margin-bottom: 5;
+
+        Label {
+          halign: start;
+          label: _("Queen");
+
+          layout {
+            column: "0";
+            row: "0";
+          }
+        }
+
+        Label {
+          halign: start;
+          label: _("Rook");
+
+          layout {
+            column: "0";
+            row: "1";
+          }
+        }
+
+        Label {
+          halign: start;
+          label: _("Bishop");
+
+          layout {
+            column: "0";
+            row: "2";
+          }
+        }
+
+        Label {
+          halign: start;
+          label: _("Knight");
+
+          layout {
+            column: "0";
+            row: "3";
+          }
+        }
+
+        Label {
+          halign: start;
+          label: _("Pawn");
+
+          layout {
+            column: "0";
+            row: "4";
+          }
+        }
+
+        SpinButton spnQueen {
+          adjustment: adjQueen;
+          focusable: true;
+
+          layout {
+            column: "1";
+            row: "0";
+          }
+        }
+
+        SpinButton spnRook {
+          adjustment: adjRook;
+          focusable: true;
+
+          layout {
+            column: "1";
+            row: "1";
+          }
+        }
+
+        SpinButton spnBishop {
+          adjustment: adjBishop;
+          focusable: true;
+
+          layout {
+            column: "1";
+            row: "2";
+          }
+        }
+
+        SpinButton spnKnight {
+          adjustment: adjKnight;
+          focusable: true;
+
+          layout {
+            column: "1";
+            row: "3";
+          }
+        }
+
+        SpinButton spnPawn {
+          adjustment: adjPawn;
+          focusable: true;
+
+          layout {
+            column: "1";
+            row: "4";
+          }
+        }
+      };
+    }
+
+    Frame {
+      child: Box {
+        valign: center;
+        margin-start: 5;
+        margin-end: 5;
+        margin-top: 5;
+        margin-bottom: 5;
+
+        Button btnPieceValuesRevert {
+          label: _("Revert");
+        }
+
+        Button btnPieceValuesCancel {
+          focusable: true;
+          label: _("Cancel");
+        }
+
+        Button btnPieceValuesOK {
+          label: _("Ok");
+        }
+      };
+    }
+  };
+
+  modal: true;
+  title: _("Piece Values");
+  transient-for: main_view;
+}
+
+Window dlgInput {
+  child: Box {
+    orientation: vertical;
+    spacing: 2;
+
+    Frame {
+      child: Box {
+        margin-bottom: 5;
+        margin-end: 5;
+        margin-start: 5;
+        margin-top: 5;
+        spacing: 5;
+
+        Label lblInputPrompt {
+          label: _("label");
+        }
+
+        Entry txtInputEntry {
+          focusable: true;
+          hexpand: true;
+        }
+      };
+    }
+
+    Frame {
+      child: Box {
+        valign: center;
+
+        Button btnInputCancel {
+          label: _("Cancel");
+        }
+
+        Button btnInputOK {
+          label: _("Ok");
+        }
+      };
+    }
+  };
+
+  modal: true;
+  title: _("Input");
+  transient-for: main_view;
+}
+
+Window dlgNewGame {
+  child: Box {
+    orientation: vertical;
+    spacing: 2;
+    margin-start: 5;
+    margin-end: 5;
+    margin-top: 5;
+    margin-bottom: 5;
+
+    Frame {
+      child: Box {
+        orientation: vertical;
+        margin-start: 5;
+        margin-end: 5;
+        margin-top: 5;
+        margin-bottom: 5;
+
+        Button btnHumanvsAI {
+          label: _("Human vs Computer");
+        }
+
+        Button btnAIvsHuman {
+          label: _("Computer vs Human");
+        }
+
+        Button btnAIvsAI {
+          label: _("Computer vs Computer");
+        }
+
+        Button btnHumanvsHuman {
+          label: _("Human vs Human");
+        }
+      };
+    }
+
+    Frame {
+		child: Button btnNewGameCancel {
+			label: _("Cancel");
+		};
+    }
+  };
+
+  modal: true;
+  title: _("Game Type");
+  transient-for: main_view;
+}
+
+Window dlgLevel {
+  child: Box {
+    orientation: vertical;
+    margin-start: 5;
+    margin-end: 5;
+    margin-top: 5;
+    margin-bottom: 5;
+
+    Frame {
+      child: Box {
+        orientation: vertical;
+        margin-start: 5;
+        margin-end: 5;
+        margin-top: 5;
+        margin-bottom: 5;
+
+        CheckButton chkLevelEasy {
+          label: _("Easy");
+          active: true;
+          styles ["radiobutton"]
+        }
+
+        CheckButton chkLevelTimed {
+          label: _("Timed");
+          group: chkLevelEasy;
+          styles ["radiobutton"]
+        }
+
+        Box {
+          margin-start: 50;
+          margin-end: 10;
+
+          Label {
+            label: _("Seconds per move:");
+          }
+
+          Entry fldLevelTimed {
+			placeholder-text: _("");
+		  }
+        }
+
+        CheckButton chkLevelTotalTime {
+          label: _("Total Time");
+          group: chkLevelEasy;
+          styles ["radiobutton"]
+        }
+
+        Box {
+          margin-start: 50;
+          margin-end: 10;
+
+          Label {
+            label: _("Minutes per game:");
+          }
+
+          Entry fldLevelTotalTime {
+			placeholder-text: _("");
+		  }
+        }
+
+        CheckButton chkLevelInfinite {
+          label: _("Infinite");
+          group: chkLevelEasy;
+          styles ["radiobutton"]
+        }
+
+        CheckButton chkLevelPlySearch {
+          label: _("Ply Search");
+          group: chkLevelEasy;
+          styles ["radiobutton"]
+        }
+
+        CheckButton chkLevelMateSearch {
+          label: _("Mate Search");
+          group: chkLevelEasy;
+          styles ["radiobutton"]
+        }
+
+        CheckButton chkLevelMatching {
+          label: _("Match Time");
+          group: chkLevelEasy;
+          styles ["radiobutton"]
+        }
+      };
+    }
+
+    Frame {
+      child: Box {
+        margin-start: 5;
+        margin-end: 5;
+        margin-top: 5;
+        margin-bottom: 5;
+
+        Button btnLevelCancel {
+          label: _("Cancel");
+        }
+
+        Button btnLevelOK {
+          label: _("Ok");
+        }
+      };
+    }
+  };
+
+  modal: true;
+  title: _("Level");
+  transient-for: main_view;
+}
+
+Adjustment adjQueen {
+  upper: 255.0;
+  page-increment: 10.0;
+  step-increment: 1.0;
+}
+
+Adjustment adjRook {
+  upper: 255.0;
+  page-increment: 10.0;
+  step-increment: 1.0;
+}
+
+Adjustment adjBishop {
+  upper: 255.0;
+  page-increment: 10.0;
+  step-increment: 1.0;
+}
+
+Adjustment adjKnight {
+  upper: 255.0;
+  page-increment: 10.0;
+  step-increment: 1.0;
+}
+
+Adjustment adjPawn {
+  upper: 255.0;
+  page-increment: 10.0;
+  step-increment: 1.0;
+}
+
+menu modelGame {
+  submenu {
+    label: "File";
+
+    section {
+      item {
+        action: "app.new";
+        label: "New";
+      }
+
+      item {
+        action: "app.open";
+        label: "Open";
+      }
+
+      item {
+        action: "app.save";
+        label: "Save";
+      }
+
+      item {
+        action: "app.saveas";
+        label: "Save As";
+      }
+    }
+
+    section {
+      item {
+        action: "app.play";
+        label: "Play";
+      }
+
+      item {
+        action: "app.hint";
+        label: "Hint";
+      }
+    }
+
+    section {
+      item {
+        action: "app.quit";
+        label: "Quit";
+      }
+    }
+  }
+
+  submenu {
+    label: "Edit";
+
+    section {
+      item {
+        action: "app.undo";
+        label: "Undo";
+      }
+
+      item {
+        action: "app.redo";
+        label: "Redo";
+      }
+
+      item {
+        action: "app.arrange";
+        label: "Arrange";
+      }
+    }
+  }
+
+  submenu {
+    label: "Settings";
+
+    section {
+      item {
+        action: "app.level";
+        label: "Level...";
+      }
+
+      item {
+        action: "app.piecevalues";
+        label: "Piece values...";
+      }
+
+      item {
+        action: "app.colours";
+        label: "Colours...";
+      }
+
+      item {
+        action: "app.reverse";
+        label: "Reverse board";
+      }
+
+      item {
+        action: "app.showbestline";
+        label: "Show best line";
+      }
+    }
+
+    section {
+      item {
+        label: "Demo mode";
+      }
+    }
+  }
+
+  submenu {
+    label: "Help";
+
+    section {
+      item {
+        action: "app.about";
+        label: "About...";
+      }
+    }
+  }
+}
+
+menu modelArrange {
+  submenu {
+    label: "Arrange";
+
+    section {
+      item {
+        action: "app.arrange_clear";
+        label: "Clear";
+      }
+
+      item {
+        action: "app.arrange_done";
+        label: "Done";
+      }
+
+      item {
+        action: "app.arrange_cancel";
+        label: "Cancel";
+      }
+    }
+
+    section {
+      item {
+        action: "app.arrange_turn";
+        label: "Set white turn";
+        target: "white";
+      }
+
+      item {
+        action: "app.arrange_turn";
+        label: "Set black turn";
+        target: "black";
+      }
+    }
+
+    section {
+      item {
+        action: "app.arrange_makeFEN";
+        label: "Show FEN";
+      }
+    }
+  }
+}
+
+menu modelStop {
+  submenu {
+    label: "Thinking";
+
+    section {
+      item {
+        action: "app.think_stop";
+        label: "Stop";
+      }
+    }
+  }
+}
