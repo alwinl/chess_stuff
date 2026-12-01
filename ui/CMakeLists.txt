@@ -86,7 +86,7 @@ add_executable(
 # add_dependencies( chess2 chess_resources )
 
 target_link_libraries( pgn_parser gtk_setup pgn_parser_logic )
-target_link_libraries( clic PUBLIC clic_logic )
+target_link_libraries( clic PUBLIC chess_logic )
 target_link_libraries( chess PRIVATE gtk_setup chess_logic chess_resources )
 target_link_libraries( dialog_tester PRIVATE gtk_setup )
 target_link_libraries( chess2 PRIVATE gtk_setup chess_logic chess_resources )

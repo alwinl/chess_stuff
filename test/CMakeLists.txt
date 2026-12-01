@@ -27,16 +27,6 @@ add_executable(
 	gtest_attacktable.cc
 	gtest_gameobject.cc
 	gtest_objectsizes.cc
-	gtest_board2.cc
-	gtest_evaluation2.cc
-)
-
-add_executable(
-	clic_test
-
-	gtest_attacktable.cc
-	gtest_gameobject.cc
-	gtest_objectsizes.cc
 	gtest_board.cc
 	gtest_evaluation.cc
 )
@@ -54,11 +44,9 @@ add_executable(
 )
 
 target_link_libraries( chess_test gtest gtest_main chess_logic )
-target_link_libraries( clic_test gtest gtest_main clic_logic )
 target_link_libraries( pgn_parser_test gtest gtest_main pgn_parser_logic )
 target_link_libraries( square_convertor_test gtest gtest_main square_convertor_logic )
 
 gtest_discover_tests( chess_test )
-gtest_discover_tests( clic_test )
 gtest_discover_tests( pgn_parser_test )
 gtest_discover_tests( square_convertor_test )

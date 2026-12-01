@@ -23,7 +23,6 @@ add_library(
 	chessengine.cc
 	chessgame.cc
 	board.cc
-	# board2.cc
 	piece.cc
 	piece_square_tables.cc
 	ply.cc
