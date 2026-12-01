@@ -69,7 +69,10 @@ bool ChessGame::game_loop()
 	else
 		quit = ai_move( current_player, plys );
 
-	current_player = ! current_player;
+	if( current_player == eColor::white )
+		current_player = eColor::black;
+	else
+		current_player = eColor::white;
 
 	return quit;
 }

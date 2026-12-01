@@ -23,8 +23,6 @@
 
 enum class eColor { white, black };
 
-eColor operator!( eColor old_color );
-
 class Piece
 {
 public:
