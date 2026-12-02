@@ -59,7 +59,6 @@ add_executable(
 add_executable(
 	chess2
 
-	new_chess.cc
 	chess_window.cc
 	board_view.cc
 	dialogs.cc

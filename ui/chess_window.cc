@@ -42,6 +42,8 @@ ChessWindow::ChessWindow(BaseObjectType* cobject, const Glib::RefPtr<Gtk::Builde
     signal_realize().connect( [this, builder]() {init_action_colours( builder ); } );
     signal_realize().connect( [this, builder]() {init_action_level( builder ); } );
     signal_realize().connect( [this]() { init_action_simple(); } );
+    signal_realize().connect( [this]() { init_action_quit(); } );
+    signal_realize().connect( [this, builder]() { init_action_about( builder ); } );
     signal_realize().connect( [this]() { init_action_arrange_turn(); } );
 
     signal_realize().connect( [this]() { init_mouse_events(); } );
@@ -191,6 +193,26 @@ void ChessWindow::init_action_newgame( const Glib::RefPtr<Gtk::Builder>& builder
     get_application()->add_action( "new", [this, dlgNewGame]() { dlgNewGame->set_visible( true ); } );
 }
 
+void ChessWindow::init_action_quit( )
+{
+	auto quit_dlg = Gtk::AlertDialog::create( "You really want to quit?" );
+
+	quit_dlg->set_buttons( {"Ok", "Cancel"} );
+	quit_dlg->set_modal();
+
+	auto response_handler = [this, quit_dlg]( Glib::RefPtr<Gio::AsyncResult>& result )
+	{
+		try {
+			if( quit_dlg->choose_finish( result) == 0 )
+				get_application()->quit();
+		}
+		catch( const Glib::Error& ex ) { /* user dismissed the dialog, do not shutdown */ }
+	};
+
+    get_application()->add_action("quit", [this, quit_dlg, response_handler](){ quit_dlg->choose( *this, response_handler ); } );
+}
+
+
 void ChessWindow::init_action_piecevalues( const Glib::RefPtr<Gtk::Builder>& builder )
 {
     auto dlgPieceValues = Gtk::Builder::get_widget_derived<chess_gui::DialogPieceValues>( builder, "dlgPieceValues" );
@@ -210,6 +232,15 @@ void ChessWindow::init_action_piecevalues( const Glib::RefPtr<Gtk::Builder>& bui
     dlgPieceValues->signal_hide().connect( func );
 
     get_application()->add_action( "piecevalues", [this, dlgPieceValues]() { dlgPieceValues->set_visible( true ); } );
+}
+
+void ChessWindow::init_action_about( const Glib::RefPtr<Gtk::Builder>& builder )
+{
+    auto dlgAbout = builder->get_widget<Gtk::AboutDialog>( "dlgAbout" );
+
+    dlgAbout->set_logo( Gdk::Texture::create_from_resource("/net/dnatechnologies/chess/chess.png") ) ;
+
+	get_application()->add_action( "about", [dlgAbout](){ dlgAbout->set_visible(); } );
 }
 
 void ChessWindow::init_action_colours( const Glib::RefPtr<Gtk::Builder>& builder )
@@ -446,4 +477,22 @@ void ChessWindow::on_action_arrange_make_fen()
 void ChessWindow::on_action_thinking_stop()
 {
 	Gtk::AlertDialog::create( "To be implemented." )->show( *this );
+}
+
+int main(int argc, char** argv)
+{
+	Glib::set_init_to_users_preferred_locale(false);
+
+	auto app = Gtk::Application::create("net.dnatechnologies.chess");
+
+    app->signal_activate().connect( [app]()
+    {
+        auto builder = Gtk::Builder::create_from_resource( "/net/dnatechnologies/chess/chess.ui" );
+        auto window = Gtk::Builder::get_widget_derived<ChessWindow>(builder, "main_view");
+
+        app->add_window(*window);
+        window->present();
+    } );
+
+	return app->run(argc, argv);
 }
