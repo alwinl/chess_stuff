@@ -80,6 +80,8 @@ public:
 	std::map<char, int> get_piece_values() const;
 	bool set_piece_values( std::map<char, int> new_values );
 
+	std::string get_level_string() const { return "to be done"; }
+
 private:
 	enum eLevels { EASY, TIMED, TOTALTIME, INFINITE, PLYSEARCH, MATESEARCH, MATCHING, LEVELCOUNT };
 

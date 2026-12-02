@@ -34,19 +34,16 @@ ChessWindow::ChessWindow(BaseObjectType* cobject, const Glib::RefPtr<Gtk::Builde
     board_view = Gtk::Builder::get_widget_derived<BoardView>( builder, "canvas" );
     status_bar = builder->get_widget<Gtk::Label>( "widStatusBar" );
 
-	auto dlgNewGame     = Gtk::Builder::get_widget_derived<chess_gui::DialogNewGame>( builder, "dlgNewGame" );
-    auto dlgPieceValues = Gtk::Builder::get_widget_derived<chess_gui::DialogPieceValues>( builder, "dlgPieceValues" );
-    auto dlgColours     = Gtk::Builder::get_widget_derived<chess_gui::DialogColours>( builder, "dlgColours" );
-    auto dlgLevel       = Gtk::Builder::get_widget_derived<chess_gui::DialogLevel>( builder, "dlgLevel" );
-
     signal_realize().connect( [this]() {init_board_data(); } );
+
     signal_realize().connect( [this]() {init_file_dialog(); } );
-    signal_realize().connect( [this, dlgNewGame]() {init_action_newgame( dlgNewGame ); } );
-    signal_realize().connect( [this, dlgPieceValues]() {init_action_piecevalues( dlgPieceValues ); } );
-    signal_realize().connect( [this, dlgColours]() {init_action_colours( dlgColours ); } );
-    signal_realize().connect( [this, dlgLevel]() {init_action_level( dlgLevel ); } );
+    signal_realize().connect( [this, builder]() {init_action_newgame( builder ); } );
+    signal_realize().connect( [this, builder]() {init_action_piecevalues( builder ); } );
+    signal_realize().connect( [this, builder]() {init_action_colours( builder ); } );
+    signal_realize().connect( [this, builder]() {init_action_level( builder ); } );
     signal_realize().connect( [this]() { init_action_simple(); } );
     signal_realize().connect( [this]() { init_action_arrange_turn(); } );
+
     signal_realize().connect( [this]() { init_mouse_events(); } );
 };
 
@@ -118,7 +115,7 @@ void ChessWindow::init_file_dialog( )
     auto open_fun = [this,dlg]( const Glib::RefPtr<Gio::AsyncResult>& async_result )
     {
         try {
-            auto file  = dlg->open_finish( async_result );
+            auto file = dlg->open_finish( async_result );
 
             if( !engine->load_game( file->get_path() ) ) {
                 Gtk::AlertDialog::create( "Error opening chess file." )->show(*this);
@@ -137,7 +134,7 @@ void ChessWindow::init_file_dialog( )
     auto save_fun = [this,dlg]( const Glib::RefPtr<Gio::AsyncResult>& async_result )
     {
         try {
-            auto file  = dlg->save_finish( async_result );
+            auto file = dlg->save_finish( async_result );
 
             if( !engine->save_game( file->get_path() ) ) {
                 Gtk::AlertDialog::create( "Error saving chess file." )->show(*this);
@@ -151,8 +148,18 @@ void ChessWindow::init_file_dialog( )
         }
     };
 
-    get_application()->add_action("open", [this, dlg, open_fun](){ dlg->set_title( "Open Chess File" ); dlg->open( *this, open_fun ); } );
-    get_application()->add_action("saveas", [this, dlg, save_fun](){ dlg->set_title( "Save Chess File" ); dlg->save( *this, save_fun ); } );
+    get_application()->add_action("open", [this, dlg, open_fun]()
+	{
+		dlg->set_title( "Open Chess File" );
+		dlg->open( *this, open_fun );
+	});
+
+    get_application()->add_action("saveas", [this, dlg, save_fun]()
+	{
+		dlg->set_title( "Save Chess File" );
+		dlg->save( *this, save_fun );
+	});
+
     get_application()->add_action("save", [this, dlg, save_fun]()
     {
         if( engine->save_game( "" ) )
@@ -161,34 +168,38 @@ void ChessWindow::init_file_dialog( )
             dlg->set_title( "Save Chess File" );
             dlg->save( *this, save_fun );
         }
-    } );
+    });
 }
 
-void ChessWindow::init_action_newgame( chess_gui::DialogNewGame* dlg )
+void ChessWindow::init_action_newgame( const Glib::RefPtr<Gtk::Builder>& builder )
 {
-    auto new_func = [this, dlg]()
+	auto dlgNewGame = Gtk::Builder::get_widget_derived<chess_gui::DialogNewGame>( builder, "dlgNewGame" );
+
+    auto new_func = [this, dlgNewGame]()
     {
-		engine->new_game( dlg->get_choice() );
+		engine->new_game( dlgNewGame->get_choice() );
 
 		board_view->set_piece_positions( engine->get_piece_positions() );
 		board_view->set_info( engine->get_info() );
 		board_view->queue_draw();
 
-		status_bar->set_text( std::string("New game") + std::to_string(dlg->get_choice()) );
+		status_bar->set_text( std::string("New game") + std::to_string(dlgNewGame->get_choice()) );
     };
 
-    dlg->signal_hide().connect( new_func );
+    dlgNewGame->signal_hide().connect( new_func );
 
-    get_application()->add_action( "new", [this, dlg]() { dlg->set_visible( true ); } );
+    get_application()->add_action( "new", [this, dlgNewGame]() { dlgNewGame->set_visible( true ); } );
 }
 
-void ChessWindow::init_action_piecevalues( chess_gui::DialogPieceValues* dlg )
+void ChessWindow::init_action_piecevalues( const Glib::RefPtr<Gtk::Builder>& builder )
 {
-	dlg->set_values( engine->get_piece_values() );
+    auto dlgPieceValues = Gtk::Builder::get_widget_derived<chess_gui::DialogPieceValues>( builder, "dlgPieceValues" );
 
-    auto func = [this, dlg]()
+	dlgPieceValues->set_values( engine->get_piece_values() );
+
+    auto func = [this, dlgPieceValues]()
     {
-		if( ! engine->set_piece_values( dlg->get_values() ) ) {
+		if( ! engine->set_piece_values( dlgPieceValues->get_values() ) ) {
 			Gtk::AlertDialog::create( "Error setting piece values." )->show( *this );
 			return;
 		}
@@ -196,14 +207,16 @@ void ChessWindow::init_action_piecevalues( chess_gui::DialogPieceValues* dlg )
 		status_bar->set_text( std::string("Piece values changed") );
     };
 
-    dlg->signal_hide().connect( func );
+    dlgPieceValues->signal_hide().connect( func );
 
-    get_application()->add_action( "piecevalues", [this, dlg]() { dlg->set_visible( true ); } );
+    get_application()->add_action( "piecevalues", [this, dlgPieceValues]() { dlgPieceValues->set_visible( true ); } );
 }
 
-void ChessWindow::init_action_colours( chess_gui::DialogColours *dlg )
+void ChessWindow::init_action_colours( const Glib::RefPtr<Gtk::Builder>& builder )
 {
-    dlg->set_colours(
+    auto dlgColours = Gtk::Builder::get_widget_derived<chess_gui::DialogColours>( builder, "dlgColours" );
+
+    dlgColours->set_colours(
     {
         "rgb(78,154,6)",
         "rgb(0,0,0)",
@@ -211,36 +224,62 @@ void ChessWindow::init_action_colours( chess_gui::DialogColours *dlg )
         "rgb(85,87,83)",
     } );
 
-    std::array<std::string,4> temp;
-
-    auto func = [this, dlg]()
+    auto func = [this, dlgColours]()
     {
-        board_view->set_colours( dlg->get_colours() );
-
+        board_view->set_colours( dlgColours->get_colours() );
 		status_bar->set_text( std::string("Changed colours") );
     };
 
-    dlg->signal_hide().connect( func );
+    dlgColours->signal_hide().connect( func );
 
-    get_application()->add_action( "colours", [this, dlg]() { dlg->set_visible( true ); } );
+    get_application()->add_action( "colours", [this, dlgColours]() { dlgColours->set_visible( true ); } );
 }
 
-void ChessWindow::init_action_level( chess_gui::DialogLevel *dlg )
+void ChessWindow::init_action_level( const Glib::RefPtr<Gtk::Builder>& builder )
 {
-    auto func = [this, dlg]()
-    {
-		// if( ! engine->set_level( dlgLevel->get_level() ) ) {
-		// 	Gtk::AlertDialog::create( "Error setting level." )->show( *this );
-		// 	return;
-		// }
+    auto dlgLevel = Gtk::Builder::get_widget_derived<chess_gui::DialogLevel>( builder, "dlgLevel" );
 
-		// status_bar->set_text( std::string("Level: ") + engine->get_level_string() );
-        status_bar->set_text( std::string("Set level") );
+    auto func = [this, dlgLevel]()
+    {
+		bool succeeded = false;
+
+		switch( dlgLevel->get_level() ) {
+		case chess_gui::DialogLevel::eLevels::EASY:
+			succeeded = engine->set_level_easy();
+			break;
+		case chess_gui::DialogLevel::eLevels::TIMED:
+			succeeded = engine->set_level_timed( dlgLevel->get_timeout() );
+			break;
+		case chess_gui::DialogLevel::eLevels::TOTALTIME:
+			succeeded = engine->set_level_total_time(  dlgLevel->get_totaltime() );
+			break;
+		case chess_gui::DialogLevel::eLevels::INFINITE:
+			succeeded = engine->set_level_infinite();
+			break;
+		case chess_gui::DialogLevel::eLevels::PLYSEARCH:
+			succeeded = engine->set_level_ply_search();
+			break;
+		case chess_gui::DialogLevel::eLevels::MATESEARCH:
+			succeeded = engine->set_level_mate_search();
+			break;
+		case chess_gui::DialogLevel::eLevels::MATCHING:
+			succeeded = engine->set_level_matching();
+			break;
+		case chess_gui::DialogLevel::eLevels::NONE:
+			succeeded = engine->set_level_easy();
+			break;
+		}
+		if( !succeeded ) {
+			Gtk::AlertDialog::create( "Error setting level." )->show( *this );
+			return;
+		}
+
+		status_bar->set_text( std::string("Level: ") + engine->get_level_string() );
     };
 
-    dlg->signal_hide().connect( func );
+    dlgLevel->signal_hide().connect( func );
 
-    get_application()->add_action( "level", [this, dlg]() { dlg->set_visible( true ); } );
+    get_application()->add_action( "level", [this, dlgLevel]() { dlgLevel->set_visible( true ); } );
 }
 
 void ChessWindow::init_action_simple()
@@ -250,17 +289,15 @@ void ChessWindow::init_action_simple()
     get_application()->add_action("undo",         [this](){ on_action_undo();} );
     get_application()->add_action("redo",         [this](){ on_action_redo();} );
     get_application()->add_action("arrange",      [this](){ on_action_arrange();} );
-    get_application()->add_action("reverse",      [this](){ on_action_reverse();} );
-    get_application()->add_action("showbestline", [this](){ on_action_showbestline();} );
+    get_application()->add_action("reverse",      [this](){ board_view->toggle_reversed( ); } );
+    get_application()->add_action("showbestline", [this](){ board_view->toggle_bestline();} );
     get_application()->add_action("demomode",     [this](){ on_action_demomode();} );
-
 
     get_application()->add_action("arrange_clear",   [this](){ on_action_arrange_clear(); } );
     get_application()->add_action("arrange_done",    [this](){ on_action_arrange_done(); } );
     get_application()->add_action("arrange_cancel",  [this](){ on_action_arrange_cancel(); } );
     get_application()->add_action("arrange_makeFEN", [this](){ on_action_arrange_make_fen(); } );
 	get_application()->add_action("think_stop",      [this](){ on_action_thinking_stop(); } );
-
 }
 
 void ChessWindow::init_action_arrange_turn()
@@ -283,10 +320,38 @@ void ChessWindow::init_action_arrange_turn()
 }
 
 
-void ChessWindow::on_action_play() {}
-void ChessWindow::on_action_hint() { board_view->set_highlight( 4 ); }
-void ChessWindow::on_action_undo() {}
-void ChessWindow::on_action_redo() {}
+void ChessWindow::on_action_play()
+{
+	Gtk::AlertDialog::create( "To be implemented." )->show( *this );
+}
+
+void ChessWindow::on_action_hint()
+{
+	board_view->set_highlight( 4 );
+}
+
+void ChessWindow::on_action_undo()
+{
+	engine->undo();
+
+	/// @TODO should animate the undo
+	board_view->set_piece_positions( engine->get_piece_positions() );
+	board_view->set_info( engine->get_info() );
+
+	status_bar->set_text( std::string("Undone") );
+}
+
+void ChessWindow::on_action_redo()
+{
+	engine->redo();
+
+	/// @TODO should animate the undo
+	board_view->set_piece_positions( engine->get_piece_positions() );
+	board_view->set_info( engine->get_info() );
+
+	status_bar->set_text( std::string("Redone") );
+}
+
 void ChessWindow::on_action_arrange()
 {
 	mnuGame->hide();
@@ -295,9 +360,10 @@ void ChessWindow::on_action_arrange()
 	board_view->set_editing( true );
 }
 
-void ChessWindow::on_action_reverse() { board_view->toggle_reversed( ); }
-void ChessWindow::on_action_showbestline() { board_view->toggle_bestline(); }
-void ChessWindow::on_action_demomode() {}
+void ChessWindow::on_action_demomode()
+{
+	Gtk::AlertDialog::create( "To be implemented." )->show( *this );
+}
 
 void ChessWindow::init_mouse_events()
 {
@@ -307,15 +373,36 @@ void ChessWindow::init_mouse_events()
 	board_view->add_controller( mouse_event );
 	board_view->add_controller( motion_controller );
 
-	mouse_event->signal_pressed().connect( [this]( int n_press, double mouse_x, double mouse_y ){ on_drag_start( n_press, mouse_x, mouse_y ); });
+	mouse_event->signal_pressed().connect( [this]( int n_press, double mouse_x, double mouse_y ){ board_view->drag_start( mouse_x, mouse_y ); });
 	mouse_event->signal_released().connect( [this]( int n_press, double mouse_x, double mouse_y ){ on_drag_done( n_press, mouse_x, mouse_y ); });
 
-	motion_controller->signal_motion().connect( [this]( double mouse_x, double mouse_y ){ on_drag_motion( mouse_x, mouse_y ); });
+	motion_controller->signal_motion().connect( [this]( double mouse_x, double mouse_y ){ board_view->drag_move( mouse_x, mouse_y ); });
 }
 
-void ChessWindow::on_drag_start( int n_press, double mouse_x, double mouse_y ) {}
-void ChessWindow::on_drag_motion( double mouse_x, double mouse_y ) {}
-void ChessWindow::on_drag_done( int n_press, double mouse_x, double mouse_y ) {}
+void ChessWindow::on_drag_done( int n_press, double mouse_x, double mouse_y )
+{
+	auto [start_square, end_square, piece_code] = board_view->drag_end( mouse_x, mouse_y );
+
+	if( engine->in_edit_mode() ) {	// Arranging?
+
+		if( start_square != (uint16_t)-1 )
+			engine->arrange_remove_piece( start_square );
+
+		if( end_square != (uint16_t)-1 )
+			engine->arrange_add_piece( end_square, piece_code );
+
+		board_view->set_piece_positions( engine->get_piece_positions() );
+
+	} else {
+
+		if( (start_square != (uint16_t)-1 ) && ( end_square != (uint16_t)-1 ) )		// some basic sanity checking
+			if( engine->human_move( start_square, end_square ) )
+				board_view->animate( start_square, end_square, piece_code );
+
+		board_view->set_piece_positions( engine->get_piece_positions() );
+	}
+}
+
 
 void ChessWindow::on_action_arrange_clear()
 {
@@ -351,6 +438,12 @@ void ChessWindow::on_action_arrange_cancel()
 	board_view->set_editing( false );
 }
 
-void ChessWindow::on_action_arrange_make_fen() {}
+void ChessWindow::on_action_arrange_make_fen()
+{
+	Gtk::AlertDialog::create( "To be implemented." )->show( *this );
+}
 
-void ChessWindow::on_action_thinking_stop() {}
+void ChessWindow::on_action_thinking_stop()
+{
+	Gtk::AlertDialog::create( "To be implemented." )->show( *this );
+}

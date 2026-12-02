@@ -22,7 +22,6 @@
 #include <gtkmm.h>
 
 #include "board_view.h"
-#include "dialogs.h"
 
 class ChessEngine;
 
@@ -42,10 +41,10 @@ private:
 
     void init_board_data();
     void init_file_dialog( );
-    void init_action_newgame( chess_gui::DialogNewGame* dlg );
-    void init_action_piecevalues( chess_gui::DialogPieceValues* dlg );
-    void init_action_colours( chess_gui::DialogColours* dlg );
-    void init_action_level( chess_gui::DialogLevel* dlg );
+	void init_action_newgame( const Glib::RefPtr<Gtk::Builder>& builder );
+    void init_action_piecevalues( const Glib::RefPtr<Gtk::Builder>& builder );
+    void init_action_colours( const Glib::RefPtr<Gtk::Builder>& builder );
+    void init_action_level( const Glib::RefPtr<Gtk::Builder>& builder );
     void init_action_simple();
     void init_action_arrange_turn();
     void init_mouse_events();
@@ -55,12 +54,10 @@ private:
     void on_action_undo();
     void on_action_redo();
     void on_action_arrange();
-    void on_action_reverse();
-    void on_action_showbestline();
     void on_action_demomode();
 
-    void on_drag_start( int n_press, double mouse_x, double mouse_y );
-    void on_drag_motion( double mouse_x, double mouse_y );
+    // void on_drag_start( int n_press, double mouse_x, double mouse_y );
+    // void on_drag_motion( double mouse_x, double mouse_y );
     void on_drag_done( int n_press, double mouse_x, double mouse_y );
 
     void on_action_arrange_clear();
@@ -70,5 +67,6 @@ private:
 
     void on_action_thinking_stop();
 
+	void do_animate( uint16_t start_square, uint16_t end_square, char piece );
+	bool on_animate_timeout();
 };
-

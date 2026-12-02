@@ -25,8 +25,6 @@ namespace chess_gui {
 DialogColours::DialogColours( BaseObjectType* cobject, const Glib::RefPtr<Gtk::Builder>& ui_model )
     : Gtk::Window( cobject )
 {
-	Gtk::Button * button;
-
 	ui_model->get_widget<Gtk::Button>( "btnColoursOK" )->signal_clicked().connect( [this](){ result = eResult::OK; hide(); } );
 	ui_model->get_widget<Gtk::Button>( "btnColoursCancel" )->signal_clicked().connect( [this](){ result = eResult::CANCEL; hide(); } );
 

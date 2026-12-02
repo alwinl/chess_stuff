@@ -53,8 +53,6 @@ add_executable(
 	chesscontroller.cc
 	chessboard.cc
 	dialogs.cc
-
-    # ${GRESOURCE_C}
 )
 
 
@@ -65,8 +63,6 @@ add_executable(
 	chess_window.cc
 	board_view.cc
 	dialogs.cc
-
-    # ${GRESOURCE_C}
 )
 
 add_executable(

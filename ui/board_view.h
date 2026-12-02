@@ -22,6 +22,16 @@
 #include <gtkmm.h>
 
 #include <array>
+#include <chrono>
+
+using Point = std::pair<float,float>;
+
+struct DragInfo
+{
+	uint16_t start_square;
+	uint16_t end_square;
+	char piece_code;
+};
 
 class BoardView : public Gtk::DrawingArea
 {
@@ -33,18 +43,17 @@ public:
     void set_highlight( uint16_t square ) { highlight_square = square; queue_draw(); }
     void set_editing( bool on ) { is_editing = on; queue_draw(); }
     void set_piece_code_at( uint16_t square, char code ) { piece_positions[square] = code; queue_draw(); }
-    void set_floating( std::pair<float,float> pos, char code ) { floating_pos = pos; floating_piece = code; queue_draw(); };
-    void move_floating_by( std::pair<float,float> delta ) { if( floating_piece != ' ') { floating_pos.first += delta.first; floating_pos.second += delta.second; queue_draw(); } }
-    void set_colours( std::array<std::string,4> new_colours ) {
-        background_colour = Gdk::RGBA(new_colours[0]);
-        foreground_colour = Gdk::RGBA(new_colours[1]);
-        white_colour = Gdk::RGBA(new_colours[2]);
-        black_colour = Gdk::RGBA(new_colours[3]);
-        queue_draw();
-    }
 
-    void set_piece_positions( std::array<char,64> new_pieces );
-	void set_info( std::array<std::pair<std::string,std::string>,10> info );
+	void drag_start( double mouse_x, double mouse_y );
+	void drag_move( double mouse_x, double mouse_y );
+	DragInfo drag_end( double mouse_x, double mouse_y );
+
+	void animate( uint16_t start_square, uint16_t end_square, char piece_code );
+
+    void set_colours( std::array<std::string,4> new_colours ) { for( size_t i = 0; i < 4; ++i ) colours[i] = Gdk::RGBA(new_colours[i]); queue_draw(); }
+
+    void set_piece_positions( std::array<char,64> new_pieces ) { piece_positions = new_pieces;  queue_draw(); }
+	void set_info( std::array<std::pair<std::string,std::string>,10> info ) { for( size_t i = 0; i < 10; ++i ) std_info[i] = info[i].second;  queue_draw(); }
 
     void set_turn( bool is_white ) { std_info[0] = is_white ? "white": "black"; queue_draw(); }
     void set_white_move( std::string move ) { std_info[1] = move; queue_draw(); }
@@ -57,7 +66,23 @@ public:
     void set_depth( int depth ) { std_info[8] = std::to_string( depth ); queue_draw(); }
     void set_bestline( std::string move ) { std_info[9] = move; queue_draw(); }
 
+	uint16_t boardpoint_to_chesssquare( Point point );
+	Point chesssquare_to_boardpoint( uint16_t square );
+	char editpoint_to_piececode( Point point );
+	Point piececode_to_editpoint( char piece_code );
+
+
 private:
+	enum eColourIdx { BACKGROUND, FOREGROUND, WHITE, BLACK };
+
+	struct Animation {
+		gint64 start_time;
+		// guint tick_connection;
+		Point from;
+		Point to;
+		uint16_t end_square;
+	};
+
 	Gdk::Rectangle board_outline;
 	Gdk::Rectangle info_outline;
 	Gdk::Rectangle edit_outline;
@@ -65,19 +90,20 @@ private:
 	Cairo::RefPtr<Cairo::ImageSurface> assets_image;
 
     std::array<std::string,10> std_info;
-    Gdk::RGBA background_colour;
-	Gdk::RGBA foreground_colour;
-	Gdk::RGBA white_colour;
-	Gdk::RGBA black_colour;
+    std::array<Gdk::RGBA,4> colours;
     std::array<char, 64> piece_positions;
     std::pair<float,float> floating_pos;
     char floating_piece = ' ';
     uint16_t highlight_square = (uint16_t)-1;
     bool is_editing = false;
+	bool is_dragging = false;
     bool show_bestline = true;
     bool reversed = false;
+	DragInfo drag_info { (uint16_t)-1, (uint16_t)-1, ' ' };
+	Animation animation;
 
     void calculate_outlines( int width, int height );
+	bool on_tick( const Glib::RefPtr<Gdk::FrameClock>& clock );
 
     void draw( const Cairo::RefPtr<Cairo::Context>& cr, int width, int height );
 

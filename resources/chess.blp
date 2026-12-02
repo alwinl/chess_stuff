@@ -1,13 +1,13 @@
 using Gtk 4.0;
 
 ApplicationWindow main_view {
+
+  default-height: 480;
+  default-width: 640;
+  icon-name: "user-offline";
+
   child: Box {
     orientation: vertical;
-
-    PopoverMenuBar mnuArrange {
-      menu-model: modelArrange;
-      visible: false;
-    }
 
     PopoverMenuBar mnuGame {
       menu-model: modelGame;
@@ -15,6 +15,11 @@ ApplicationWindow main_view {
 
     PopoverMenuBar mnuStop {
       menu-model: modelStop;
+      visible: false;
+    }
+
+    PopoverMenuBar mnuArrange {
+      menu-model: modelArrange;
       visible: false;
     }
 
@@ -28,16 +33,10 @@ ApplicationWindow main_view {
     }
   };
 
-  default-height: 480;
-  default-width: 640;
-  icon-name: "user-offline";
 }
 
 AboutDialog dlgAbout {
-  authors: [
-    "Alwin Leerling",
-  ];
-
+  authors: ["Alwin Leerling"];
   comments: _("A GtkMM translation of Borland Chess");
   copyright: _("Copyright © 2017 Alwin Leerling");
   hide-on-close: true;
@@ -49,7 +48,13 @@ AboutDialog dlgAbout {
 }
 
 Window dlgColours {
+
+  modal: true;
+  title: _("Colour Preferences");
+  transient-for: main_view;
+
   child: Box {
+
     orientation: vertical;
     margin-start: 5;
     margin-end: 5;
@@ -57,6 +62,9 @@ Window dlgColours {
     margin-bottom: 5;
 
     Frame {
+
+      styles [ "inset_frame", ]
+
       child: Grid {
         margin-start: 5;
         margin-end: 5;
@@ -66,95 +74,61 @@ Window dlgColours {
         Label {
           label: _("Background");
           xalign: 0.0;
+          layout { column: "0"; row: "0"; }
+        }
 
-          layout {
-            column: "0";
-            row: "0";
-          }
+        Label {
+          label: _("Foreground");
+          xalign: 0.0;
+          layout { column: "0"; row: "1"; }
         }
 
         Label {
           label: _("White");
           xalign: 0.0;
-
-          layout {
-            column: "0";
-            row: "2";
-          }
+          layout { column: "0"; row: "2"; }
         }
 
         Label {
           label: _("Black");
           xalign: 0.0;
-
-          layout {
-            column: "0";
-            row: "3";
-          }
+          layout { column: "0"; row: "3"; }
         }
 
         ColorDialogButton btnBackgroundColour {
           focusable: true;
           receives-default: true;
-
-          layout {
-            column: "1";
-            row: "0";
-          }
-        }
-
-        ColorDialogButton btnWhiteColour {
-          focusable: true;
-          receives-default: true;
-
-          layout {
-            column: "1";
-            row: "2";
-          }
-        }
-
-        ColorDialogButton btnBlackColour {
-          focusable: true;
-          receives-default: true;
-
-          layout {
-            column: "1";
-            row: "3";
-          }
-        }
-
-        Label {
-          label: _("Text");
-          xalign: 0.0;
-
-          layout {
-            column: "0";
-            row: "1";
-          }
+          layout { column: "1"; row: "0"; }
         }
 
         ColorDialogButton btnForegroundColour {
           focusable: true;
           receives-default: true;
-
-          layout {
-            column: "1";
-            row: "1";
-          }
+          layout { column: "1"; row: "1"; }
         }
+
+        ColorDialogButton btnWhiteColour {
+          focusable: true;
+          receives-default: true;
+          layout { column: "1"; row: "2"; }
+        }
+
+        ColorDialogButton btnBlackColour {
+          focusable: true;
+          receives-default: true;
+          layout { column: "1"; row: "3"; }
+        }
+
       };
 
-    //   css-classes: [
-    //     "inset_frame",
-    //   ];
-
-      styles [
-        "inset_frame",
-      ]
     }
 
     Frame {
       child: Box {
+        Button btnColoursRevert {
+          label: _("Revert");
+        }
+
         Button btnColoursCancel {
           label: _("Cancel");
         }
@@ -164,15 +138,19 @@ Window dlgColours {
         }
       };
     }
+
   };
 
-  modal: true;
-  title: _("Colour Preferences");
-  transient-for: main_view;
 }
 
 Window dlgPieceValues {
+
+  modal: true;
+  title: _("Piece Values");
+  transient-for: main_view;
+
   child: Box {
+
     orientation: vertical;
     margin-start: 5;
     margin-end: 5;
@@ -181,6 +159,7 @@ Window dlgPieceValues {
 
     Frame {
       child: Grid {
+
         vexpand: true;
         margin-start: 5;
         margin-end: 5;
@@ -190,101 +169,61 @@ Window dlgPieceValues {
         Label {
           halign: start;
           label: _("Queen");
-
-          layout {
-            column: "0";
-            row: "0";
-          }
+          layout { column: "0"; row: "0"; }
         }
 
         Label {
           halign: start;
           label: _("Rook");
-
-          layout {
-            column: "0";
-            row: "1";
-          }
+          layout { column: "0"; row: "1"; }
         }
 
         Label {
           halign: start;
           label: _("Bishop");
-
-          layout {
-            column: "0";
-            row: "2";
-          }
+          layout { column: "0"; row: "2"; }
         }
 
         Label {
           halign: start;
           label: _("Knight");
-
-          layout {
-            column: "0";
-            row: "3";
-          }
+          layout { column: "0"; row: "3"; }
         }
 
         Label {
           halign: start;
           label: _("Pawn");
-
-          layout {
-            column: "0";
-            row: "4";
-          }
+          layout { column: "0"; row: "4"; }
         }
 
         SpinButton spnQueen {
           adjustment: adjQueen;
           focusable: true;
-
-          layout {
-            column: "1";
-            row: "0";
-          }
+          layout { column: "1"; row: "0"; }
         }
 
         SpinButton spnRook {
           adjustment: adjRook;
           focusable: true;
-
-          layout {
-            column: "1";
-            row: "1";
-          }
+          layout { column: "1"; row: "1"; }
         }
 
         SpinButton spnBishop {
           adjustment: adjBishop;
           focusable: true;
-
-          layout {
-            column: "1";
-            row: "2";
-          }
+          layout { column: "1"; row: "2"; }
         }
 
         SpinButton spnKnight {
           adjustment: adjKnight;
           focusable: true;
-
-          layout {
-            column: "1";
-            row: "3";
-          }
+          layout { column: "1"; row: "3"; }
         }
 
         SpinButton spnPawn {
           adjustment: adjPawn;
           focusable: true;
-
-          layout {
-            column: "1";
-            row: "4";
-          }
+          layout { column: "1"; row: "4"; }
         }
       };
     }
@@ -311,11 +250,9 @@ Window dlgPieceValues {
         }
       };
     }
+
   };
 
-  modal: true;
-  title: _("Piece Values");
-  transient-for: main_view;
 }
 
 Window dlgInput {

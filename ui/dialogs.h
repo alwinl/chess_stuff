@@ -108,6 +108,8 @@ public:
     DialogLevel( BaseObjectType* cobject, const Glib::RefPtr<Gtk::Builder>& ui_model );
 
     eLevels get_level() const { return choice; }
+	int get_timeout() const { return std::atoi( std::string(fldLevelTimed->get_text()).c_str() ); }
+	int get_totaltime() const { return std::atoi( std::string(fldLevelTotalTime->get_text()).c_str() ); }
 
 private:
 	Gtk::CheckButton * chkLevelEasy;
