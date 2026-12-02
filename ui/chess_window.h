@@ -42,11 +42,13 @@ private:
     void init_board_data();
     void init_file_dialog( );
 	void init_action_newgame( const Glib::RefPtr<Gtk::Builder>& builder );
+	void init_action_quit();
     void init_action_piecevalues( const Glib::RefPtr<Gtk::Builder>& builder );
     void init_action_colours( const Glib::RefPtr<Gtk::Builder>& builder );
     void init_action_level( const Glib::RefPtr<Gtk::Builder>& builder );
     void init_action_simple();
     void init_action_arrange_turn();
+	void init_action_about( const Glib::RefPtr<Gtk::Builder>& builder );
     void init_mouse_events();
 
     void on_action_play();
