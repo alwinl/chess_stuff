@@ -184,6 +184,4 @@ void ChessGame::apply_move( Ply ply )
 	game_moves.push_back( ply );
 
 	board = board.make( ply );
-
-	// board.update_board( ply );
 }

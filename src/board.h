@@ -54,7 +54,6 @@ public:
 	Piece::eType get_type_on_square( uint16_t square ) const { return position[square].get_type(); }
 	std::array<char,64> get_position_codes() const;
 
-	void update_board( Ply a_ply );
 	Piece get_piece( unsigned int index ) { return position[index]; }
 
 private:

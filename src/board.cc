@@ -339,55 +339,6 @@ Board Board::make( Ply a_ply ) const
 	return new_state;
 }
 
-void Board::update_board( Ply a_ply )
-{
-	*this = make( a_ply );
-	// uint16_t to = a_ply.square_to();
-	// uint16_t from = a_ply.square_from();
-
-	// if( a_ply.is_ep_capture() ) {
-
-	// 	position[to] = position[from];
-	// 	position[from] = Piece( Piece::none );
-
-	// 	position[ep_square] = Piece( Piece::none );
-
-	// } else if( !a_ply.check_promo_match( Piece::none ) ) {
-
-	// 	position[to] = position[from].make_promo_piece( a_ply.get_promo_type() );
-	// 	position[from] = Piece( Piece::none );
-
-	// } else if( a_ply.is_castling() ) {
-
-	// 	// move the king
-	// 	position[to] = position[from];
-	// 	position[from] = Piece( Piece::none );
-
-	// 	position[to].moved();
-
-	// 	// reuse for rook
-	// 	to = a_ply.get_castling_rook_square_to();
-	// 	from = a_ply.get_castling_rook_square_from();
-
-	// 	// move the rook
-	// 	position[to] = position[from];
-	// 	position[from] = Piece( Piece::none );
-
-	// 	position[to].moved();
-
-	// } else {
-	// 	position[to] = position[from];
-	// 	position[from] = Piece( Piece::none );
-
-	// 	position[to].moved();
-	// }
-
-	// ep_square = a_ply.get_ep_square();
-	// side_to_move = !side_to_move;
-}
-
-
-
 std::vector<Ply> Board::generate_plys() const
 {
 	std::vector<Ply> plys;
