@@ -66,12 +66,6 @@ public:
     void set_depth( int depth ) { std_info[8] = std::to_string( depth ); queue_draw(); }
     void set_bestline( std::string move ) { std_info[9] = move; queue_draw(); }
 
-	uint16_t boardpoint_to_chesssquare( Point point );
-	Point chesssquare_to_boardpoint( uint16_t square );
-	char editpoint_to_piececode( Point point );
-	Point piececode_to_editpoint( char piece_code );
-
-
 private:
 	enum eColourIdx { BACKGROUND, FOREGROUND, WHITE, BLACK };
 
@@ -114,4 +108,9 @@ private:
     void paint_infowindow( const Cairo::RefPtr<Cairo::Context> &cr ) const;
     void paint_floating( const Cairo::RefPtr<Cairo::Context> &cr ) const;
     void paint_highlight( const Cairo::RefPtr<Cairo::Context> &cr ) const;
+
+	uint16_t boardpoint_to_chesssquare( Point point );
+	Point chesssquare_to_boardpoint( uint16_t square );
+	char editpoint_to_piececode( Point point );
+	Point piececode_to_editpoint( char piece_code );
 };
