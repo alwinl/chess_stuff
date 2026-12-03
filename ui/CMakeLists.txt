@@ -68,7 +68,7 @@ add_executable(
 	clic
 
 	clic.cc
-	display.cc
+	clic_view.cc
 )
 
 add_executable(

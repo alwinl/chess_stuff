@@ -26,7 +26,7 @@
 #include <thread>
 
 #include "board.h"
-#include "display.h"
+#include "clic_view.h"
 #include "piece.h"
 #include "ply.h"
 

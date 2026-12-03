@@ -17,7 +17,7 @@
  * MA 02110-1301, USA.
  */
 
-#include "display.h"
+#include "clic_view.h"
 
 #include <array>
 #include <iostream>
