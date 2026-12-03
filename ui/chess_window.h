@@ -40,35 +40,23 @@ private:
     std::unique_ptr<ChessEngine> engine;
 
     void init_board_data();
+
     void init_file_dialog( );
-	void init_action_newgame( const Glib::RefPtr<Gtk::Builder>& builder );
-	void init_action_quit();
-    void init_action_piecevalues( const Glib::RefPtr<Gtk::Builder>& builder );
-    void init_action_colours( const Glib::RefPtr<Gtk::Builder>& builder );
-    void init_action_level( const Glib::RefPtr<Gtk::Builder>& builder );
-    void init_action_simple();
-    void init_action_arrange_turn();
-	void init_action_about( const Glib::RefPtr<Gtk::Builder>& builder );
-    void init_mouse_events();
+	void init_newgame_dialog( const Glib::RefPtr<Gtk::Builder>& builder );
+    void init_piecevalues_dialog( const Glib::RefPtr<Gtk::Builder>& builder );
+    void init_colours_dialog( const Glib::RefPtr<Gtk::Builder>& builder );
+    void init_level_dialog( const Glib::RefPtr<Gtk::Builder>& builder );
+	void init_about_dialog( const Glib::RefPtr<Gtk::Builder>& builder );
+
+    void init_simple_actions();
+	void init_arrange_actions();
+	void init_quit_action();
+    void init_drag_events();
 
     void on_action_play();
     void on_action_hint();
     void on_action_undo();
     void on_action_redo();
-    void on_action_arrange();
     void on_action_demomode();
-
-    // void on_drag_start( int n_press, double mouse_x, double mouse_y );
-    // void on_drag_motion( double mouse_x, double mouse_y );
-    void on_drag_done( int n_press, double mouse_x, double mouse_y );
-
-    void on_action_arrange_clear();
-    void on_action_arrange_done();
-    void on_action_arrange_cancel();
-    void on_action_arrange_make_fen();
-
     void on_action_thinking_stop();
-
-	void do_animate( uint16_t start_square, uint16_t end_square, char piece );
-	bool on_animate_timeout();
 };
