@@ -50,52 +50,8 @@ ChessWindow::ChessWindow(BaseObjectType* cobject, const Glib::RefPtr<Gtk::Builde
 
 void ChessWindow::init_board_data()
 {
-    // fill_positions
-    std::string positions = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
-
-    unsigned int rank = 7;
-    unsigned int file = 0;
-
-    for( uint16_t square = 0; square < 64; ++square )
-        board_view->set_piece_code_at( square, ' ' );
-
-    for( char& code : positions ) {
-
-        if( (code > '0') && (code < '9') ) {       // Character can either be a number (squares to skip)
-        file += (code - '0' );
-        } else if( code == '/' ) {                      // ... or an end of rank indicator
-            --rank;
-            file = 0;
-        } else {								  // or an piece designator
-            board_view->set_piece_code_at( rank * 8 + file, code );
-            ++file;
-        }
-    }
-
-    board_view->set_colours( {
-        "rgb(78,154,6)",
-        "rgb(0,0,0)",
-        "rgb(238,238,236)",
-        "rgb(85,87,83)",
-    } );
-
-    board_view->set_turn( true );
-    board_view->set_white_move( "e2-e4" );
-    board_view->set_black_move( "e7-e5" );
-    board_view->set_time( "now" );
-    board_view->set_level( "Easy" );
-    board_view->set_value( 0 );
-    board_view->set_nodes( 1000000 );
-    board_view->set_node_speed( 1000 );
-    board_view->set_depth( 3 );
-    board_view->set_bestline( "unknown" );
-
-    // board_view->floating_pos = {10.0, 10.0};
-    // board_view->floating_piece = 'q';
-    // board_view->hightlist_square = 5;
-    // board_view->is_editing = false;
-    // board_view->show_bestline = true;
-    // board_view->reversed = false;
+	board_view->set_piece_positions( engine->get_piece_positions() );
+	board_view->set_info( engine->get_info() );
 }
 
 void ChessWindow::init_file_dialog( )
@@ -233,6 +189,8 @@ void ChessWindow::init_colours_dialog( const Glib::RefPtr<Gtk::Builder>& builder
         "rgb(238,238,236)",
         "rgb(85,87,83)",
     } );
+
+	board_view->set_colours( dlgColours->get_colours() );
 
     auto func = [this, dlgColours]()
     {
@@ -402,6 +360,7 @@ void ChessWindow::init_drag_events()
 					board_view->animate( start_square, end_square, piece_code );
 
 			board_view->set_piece_positions( engine->get_piece_positions() );
+			board_view->set_info( engine->get_info() );
 		}
 	};
 

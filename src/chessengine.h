@@ -98,6 +98,15 @@ private:
 		std::string n_sec;
 		std::string depth;
 		std::string bestline;
+
+		STInfo() {
+			time = "now";
+			value = "0";
+			nodes = "1000000";
+			n_sec = "1000";
+			depth = "3";
+			bestline = "unknown";
+		}
 	};
 
 	ChessGame game;
