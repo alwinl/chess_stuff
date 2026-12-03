@@ -37,6 +37,7 @@ public:
     bool save_game( std::string filename );
 
 	void arranging_start();
+	void arranging_clear();
 	void arrange_add_piece( uint16_t square, char piece ) { if( is_arranging ) arrange_state.set_piece( square, piece ); }
 	void arrange_remove_piece(uint16_t square ) { if( is_arranging ) arrange_state.set_piece( square, ' ' ); }
 	void arrange_set_turn( eColor active_color ) { if( is_arranging ) arrange_state.set_active_color( active_color ); }

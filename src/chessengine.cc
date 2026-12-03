@@ -80,8 +80,12 @@ bool ChessEngine::save_game( std::string filename )
 
 void ChessEngine::arranging_start()
 {
-    arrange_state = Board( "8/8/8/8/8/8/8/8 w KQkq - 0 1" );
     is_arranging = true;
+}
+
+void ChessEngine::arranging_clear()
+{
+    arrange_state = Board( "8/8/8/8/8/8/8/8 w KQkq - 0 1" );
 }
 
 bool ChessEngine::arranging_end( bool canceled )
