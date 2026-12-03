@@ -378,7 +378,8 @@ DragInfo BoardView::drag_end( double mouse_x, double mouse_y )
 
 	drag_info.end_square = boardpoint_to_chesssquare( {mouse_x, mouse_y} );
 
-	piece_positions[drag_info.start_square] = drag_info.piece_code;
+	if( drag_info.start_square != (uint16_t)-1 )
+		piece_positions[drag_info.start_square] = drag_info.piece_code;
 
 	is_dragging = false;
 
