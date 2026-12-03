@@ -67,7 +67,7 @@ add_executable(
 add_executable(
 	clic
 
-	chessgame.cc
+	clic.cc
 	display.cc
 )
 

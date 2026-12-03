@@ -17,11 +17,39 @@
  * MA 02110-1301, USA.
  */
 
-#include "chessgame.h"
+// #include "chessgame.h"
 
+#include <vector>
+#include <unordered_map>
 #include <algorithm>
 #include <chrono>
 #include <thread>
+
+#include "board.h"
+#include "display.h"
+#include "piece.h"
+#include "ply.h"
+
+class ChessGame
+{
+public:
+	bool setup();
+	bool game_loop();
+
+private:
+	Display disp;
+	eColor current_player = eColor::white;
+	std::unordered_map<eColor,bool> is_human;
+	Board board;
+	std::vector<Ply> game_moves;
+
+	void print_board();
+
+	bool human_move( eColor player, std::vector<Ply> moves );
+	bool ai_move( eColor player, std::vector<Ply> moves );
+	void apply_move( Ply the_move );
+};
+
 
 int main( int argc, char *argv[] )
 {
